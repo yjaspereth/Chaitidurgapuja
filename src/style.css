@@ -1,0 +1,94 @@
+@import "@fontsource/tiro-devanagari-hindi/devanagari-400.css";
+@import "@fontsource/tiro-devanagari-hindi/latin-400.css";
+@import "@fontsource/mukta/devanagari-400.css";
+@import "@fontsource/mukta/latin-400.css";
+@import "@fontsource/mukta/devanagari-700.css";
+@import "@fontsource/mukta/latin-700.css";
+:root{color-scheme:dark;--g:max(4.5vw,20px);--red:#8e0f1c;--deep:#1a0a0c;--gold:#ffb52e;--ivory:#fff3e2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--deep);color:var(--ivory);font:18px/1.6 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+[data-lang=hi] [lang=en],[data-lang=en] [lang=hi]{display:none}
+h1,h2,.brand,.num,time{font-family:"Tiro Devanagari Hindi","Noto Serif Devanagari",Georgia,serif;font-weight:400}
+h1,h2,p{margin:0}h1,h2{text-wrap:balance}p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:fixed;left:-999px;top:8px;z-index:9;background:#fff;color:#000;padding:10px}.skip:focus{left:8px}
+
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:28px;padding:12px var(--g);transition:background .3s}
+.past header{background:var(--deep)}
+.brand{font-size:22px;margin-right:auto;text-decoration:none}
+nav{display:flex;gap:26px}nav a{text-decoration:none;padding:9px 0}nav a:hover{text-decoration:underline}
+#lang{font:700 16px/1 Mukta,sans-serif;background:rgba(20,8,8,.35);color:#fff;border:1px solid rgba(255,255,255,.65);border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}
+#lang:hover{background:#fff;color:var(--deep)}
+
+#journey{height:620vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#3a4a6b,#b98078 45%,#f0a868 62%,#7a5230 63%,#2a1a12)}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
+.ready #world{opacity:1}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(60,22,14,.34),transparent 26%),linear-gradient(transparent 58%,rgba(18,7,8,.82) 94%)}
+.s1::before,.s2::before{content:"";position:absolute;z-index:-1;inset:-90px -160px -90px calc(var(--g)*-1 - 60px);background:radial-gradient(closest-side,rgba(30,10,8,.62),transparent)}
+.say{position:absolute;z-index:2;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;text-shadow:0 2px 26px rgba(20,5,5,.55)}
+.say.on{opacity:1;visibility:visible}
+.say h1{font-size:clamp(52px,8.4vw,136px);line-height:1.05}
+.say h2{font-size:clamp(38px,5vw,80px);line-height:1.1}
+.say p{font-size:clamp(18px,1.5vw,23px);margin-top:12px;max-width:25em}
+.s0{top:clamp(84px,11vh,120px);left:var(--g);right:var(--g);text-align:center}.s0 p{margin-inline:auto}
+.s1,.s2{left:var(--g);top:27vh;width:min(36vw,560px)}
+.s3{left:var(--g);top:clamp(84px,13vh,130px);width:min(60vw,820px)}
+.s3 a{display:inline-block;margin-top:20px;background:var(--gold);color:var(--deep);font-weight:700;text-decoration:none;padding:11px 24px;border-radius:99px;text-shadow:none}
+.s3 a:hover{background:#fff}
+
+#clock{position:absolute;z-index:3;left:var(--g);right:var(--g);bottom:clamp(16px,3vh,34px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px}
+#clock .date{font-size:clamp(18px,1.6vw,24px);line-height:1.35}
+#clock .date b{display:block;font:400 clamp(25px,2.7vw,42px)/1.2 "Tiro Devanagari Hindi",serif}
+.units{display:flex;gap:clamp(16px,2.8vw,48px)}
+.units div{text-align:center;min-width:1.9em}
+.num{display:block;font-size:clamp(46px,6.6vw,108px);line-height:.95;font-variant-numeric:tabular-nums lining-nums;color:#fff}
+.units div:last-child .num{color:var(--gold)}
+.units small{font-size:17px}
+
+.band{padding:clamp(60px,8vw,120px) var(--g);position:relative}
+.wrap{max-width:1200px;margin:auto}
+.band h2{font-size:clamp(38px,5.4vw,76px);line-height:1.1;margin-bottom:16px}
+.red{background:var(--red)}
+.gold{background:#f4a51c;color:#2a0a08}
+.night{background:#140b1e}
+.last{background:#5e0913}
+.foot{background:var(--deep);padding-block:36px;font-size:16px}.foot p+p{margin-top:8px}
+.note{max-width:44em}
+#days{list-style:none;margin:38px 0 28px;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:34px 28px}
+#days li{grid-column:span 3}
+#days li:nth-child(n+5){grid-column:span 4}
+#days time{display:block;font-size:clamp(56px,5.6vw,84px);line-height:1;color:var(--gold)}
+#days time i{font-style:normal;font:400 19px/1.4 Mukta,sans-serif;display:block;color:var(--ivory)}
+#days strong{display:block;font-size:24px;line-height:1.3;margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center}
+.two p+p{margin-top:14px}
+.big b{display:block;font:400 clamp(140px,21vw,300px)/.86 "Tiro Devanagari Hindi",serif;color:var(--red);margin-bottom:14px;font-variant-numeric:lining-nums}
+#vids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:30px 0 26px}
+.vid:first-child{grid-column:span 2;grid-row:span 2}
+.vid button{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:8px;background:#000;overflow:hidden;cursor:pointer}
+.vid:first-child button,.vid:first-child iframe{aspect-ratio:auto;height:calc(100% - 40px);min-height:220px}
+.vid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.vid button:hover img{transform:scale(1.04)}
+.vid button::after{content:"";position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 62'%3E%3Cpath d='M25 19v24l19-12z' fill='%231a0a0c'/%3E%3C/svg%3E")}
+.vid iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;display:block}
+.vid p{margin-top:8px;line-height:1.35}
+.links{list-style:none;margin:0;padding:0;font-size:22px;font-weight:700}
+.links a{display:block;padding:10px 0}
+
+@media(max-width:800px){
+  body{font-size:17px}
+  header{gap:14px;padding-block:10px}nav,#lang{flex:none}nav a+a{display:none}.brand{font-size:18px;line-height:1.2}
+  .s1,.s2,.s3{top:80px;width:auto;right:var(--g)}
+  .s0{top:78px}
+  #clock{flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+  #clock .date{line-height:1.25}
+  .units{justify-content:space-between;gap:8px}.num{font-size:clamp(48px,15vw,84px)}
+  .two{grid-template-columns:minmax(0,1fr)}
+  #days{gap:28px 20px}#days li,#days li:nth-child(n+5){grid-column:span 6}
+  #vids{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:460px){#vids{grid-template-columns:minmax(0,1fr)}.vid:first-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

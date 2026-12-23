@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="hi" data-lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>चैती दुर्गा पूजा, सरिसब (बेनीपट्टी)</title>
+<meta name="description" content="माँ बेल्ही भगवती की चैती दुर्गा पूजा, सरिसब, बेनीपट्टी, मधुबनी। कार्यक्रम, अनुष्ठान, वीडियो और संपर्क। Chaiti Durga Puja, Sarisab, Benipatti.">
+<meta name="theme-color" content="#3a0f52">
+<meta property="og:title" content="चैती दुर्गा पूजा, सरिसब">
+<meta property="og:description" content="बेल्ही पोखर की 3D परिक्रमा: कलश से विसर्जन तक।">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#programme"><span lang="hi">कार्यक्रम पर जाएँ</span><span lang="en">Skip to programme</span></a>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header>
+  <a class="brand" href="#top"><span lang="hi">चैती दुर्गा पूजा, सरिसब</span><span lang="en">Chaiti Durga Puja, Sarisab</span></a>
+  <nav>
+    <a href="#programme"><span lang="hi">कार्यक्रम</span><span lang="en">Programme</span></a>
+    <a href="#films"><span lang="hi">वीडियो</span><span lang="en">Videos</span></a>
+    <a href="#contact"><span lang="hi">संपर्क</span><span lang="en">Contact</span></a>
+  </nav>
+  <button id="lang" type="button"><span lang="hi">English</span><span lang="en">हिंदी</span></button>
+</header>
+
+<aside id="ring" aria-hidden="true"><svg viewBox="-50 -50 100 100"><circle r="34"/><g></g><circle id="me" r="6"/></svg></aside>
+
+<main>
+<div id="journey">
+  <section class="stop hero" id="top">
+    <div class="panel">
+      <h1><span lang="hi">चैती दुर्गा पूजा</span><span lang="en">Chaiti Durga Puja</span></h1>
+      <p class="lead"><span lang="hi">माँ बेल्ही भगवती<br>सरिसब, बेनीपट्टी, मधुबनी</span><span lang="en">Maa Belhi Bhagwati<br>Sarisab, Benipatti, Madhubani</span></p>
+      <p id="count" class="count" aria-live="off"></p>
+      <p class="hint"><span lang="hi">नीचे स्क्रॉल करें और बेल्ही पोखर की परिक्रमा करें</span><span lang="en">Scroll to walk around Belhi Pokhar, the temple pond</span></p>
+    </div>
+  </section>
+
+  <section class="stop right" id="kalash" style="--p:#c4141f;--t:#fff">
+    <div class="panel">
+      <h2><span lang="hi">मिट्टी और कलश</span><span lang="en">Clay and kalash</span></h2>
+      <p><span lang="hi">मूर्ति बनने से पहले मिट्टी की पूजा होती है। फिर सुबह कलश शोभायात्रा निकलती है, और अगले दिन कलश स्थापना से नवरात्र शुरू होता है।</span><span lang="en">Before the image is made, its clay is worshipped. Then comes the morning procession of kalash, and the next day the kalash is installed and Navratri begins.</span></p>
+    </div>
+  </section>
+
+  <section class="stop" id="bel" style="--p:#0a4a3a;--t:#fff">
+    <div class="panel">
+      <h2><span lang="hi">बेलन्योति</span><span lang="en">Belnyoti</span></h2>
+      <p><span lang="hi">षष्ठी की शाम बेल के पेड़ को न्योता दिया जाता है। मिथिला की परंपरा में जुड़वाँ बेल फल पर लाल कपड़ा बाँधकर देवी का आवाहन होता है।</span><span lang="en">On the evening of Shashthi the bel tree receives an invitation. In Mithila’s tradition, a red cloth is tied around a pair of twin bel fruits to invoke the goddess.</span></p>
+    </div>
+  </section>
+
+  <section class="stop right" id="eyes" style="--p:#ffc62b;--t:#2b0a1c">
+    <div class="panel">
+      <h2><span lang="hi">माँ की आँखें खुलती हैं</span><span lang="en">The Mother opens her eyes</span></h2>
+      <p><span lang="hi">मिथिला में महासप्तमी पर बेल फल मंदिर लाए जाते हैं और प्रतिमा के नेत्र खुलते हैं। सरिसब में इसी रात निशा पूजा होती है।</span><span lang="en">In Mithila, the bel fruits are brought to the temple on Maha Saptami and the eyes of the image are opened. In Sarisab, Nisha Puja follows that night.</span></p>
+    </div>
+  </section>
+
+  <section class="stop" id="aarti" style="--p:#e8246b;--t:#fff">
+    <div class="panel">
+      <h2><span lang="hi">रात आठ बजे, महाआरती</span><span lang="en">Eight o’clock, Maha Aarti</span></h2>
+      <p><span lang="hi">2023 के कार्यक्रम में रोज़ शाम छह से आठ बजे तक भजन संध्या और आठ बजे महाआरती थी। अष्टमी और नवमी की रात सांस्कृतिक कार्यक्रम हुए थे।</span><span lang="en">The 2023 programme set bhajans from six to eight every evening, then Maha Aarti at eight, with cultural programmes on the nights of Ashtami and Navami.</span></p>
+      <button id="bell" type="button"><span lang="hi">घंटी बजाएँ</span><span lang="en">Ring the bell</span></button>
+    </div>
+  </section>
+
+  <section class="stop right" id="visarjan" style="--p:#5a1050;--t:#fff">
+    <div class="panel">
+      <h2><span lang="hi">विसर्जन</span><span lang="en">Visarjan</span></h2>
+      <p><span lang="hi">विजयादशमी के दिन माँ को विदाई दी जाती है। जल पर एक दीप आप भी छोड़ें।</span><span lang="en">On Vijayadashami the Mother is bid farewell. Leave a lamp of your own on the water.</span></p>
+      <button id="diya" type="button"><span lang="hi">दीप जलाएँ</span><span lang="en">Light a lamp</span></button>
+      <p id="diyaMsg" class="msg" role="status"></p>
+    </div>
+  </section>
+</div>
+
+<div id="solid">
+  <section id="programme" class="band red">
+    <div class="wrap">
+      <h2><span lang="hi">2027 का संभावित कार्यक्रम</span><span lang="en">Expected programme, 2027</span></h2>
+      <p class="note"><span lang="hi">ये तिथियाँ 2023 के कार्यक्रम और 2027 के पंचांग से निकाली गई हैं। समिति ने इनकी घोषणा अभी नहीं की है।</span><span lang="en">These dates are worked out from the 2023 programme and the 2027 panchang. The committee has not announced them yet.</span></p>
+      <ol id="days"></ol>
+      <p class="daily"><span lang="hi">2023 में प्रतिदिन: रुद्राभिषेक, दुर्गा सप्तशती पाठ, शाम 6 से 8 बजे भजन संध्या, 8 बजे महाआरती।</span><span lang="en">Every day in 2023: Rudrabhishek, Durga Saptashati recitation, bhajans from 6 to 8 pm, Maha Aarti at 8 pm.</span></p>
+    </div>
+  </section>
+
+  <section id="place" class="band yellow">
+    <div class="wrap two">
+      <div>
+        <h2><span lang="hi">पोखर के किनारे माँ का स्थान</span><span lang="en">A temple beside the pond</span></h2>
+        <p><span lang="hi">बेल्ही भगवती का मंदिर सरिसब में बेल्ही पोखर पर है, स्टेट हाईवे 52 के पास। सरिसब बेनीपट्टी नगर पंचायत का गाँव है और बछराजा नदी यहीं से गुज़रती है।</span><span lang="en">The Belhi Bhagwati temple stands at Belhi Pokhar in Sarisab, near State Highway 52. Sarisab is a village within Benipatti Nagar Panchayat, and the Bachhraja river runs through it.</span></p>
+        <p><span lang="hi">2020 में मंदिर के तालाब पर नए घाट का उद्घाटन हुआ।</span><span lang="en">A new ghat on the temple pond was opened in 2020.</span></p>
+      </div>
+      <p class="big"><b>26</b><span lang="hi">वर्षों से पूजा हो रही थी, जब समिति के अध्यक्ष ने मार्च 2023 में यह बताया। यानी शुरुआत लगभग 1997 में।</span><span lang="en">years of worship, by the committee president’s count in March 2023. That places the beginning around 1997.</span></p>
+    </div>
+  </section>
+
+  <section id="films" class="band green">
+    <div class="wrap">
+      <h2><span lang="hi">समिति के वीडियो</span><span lang="en">From the committee’s channel</span></h2>
+      <div id="vids"></div>
+      <p><a href="https://www.youtube.com/@chaitiDurgaPuja" target="_blank" rel="noopener"><span lang="hi">YouTube पर सभी वीडियो देखें</span><span lang="en">See every video on YouTube</span></a></p>
+    </div>
+  </section>
+
+  <section id="contact" class="band pink">
+    <div class="wrap two">
+      <div>
+        <h2><span lang="hi">समिति से जुड़ें</span><span lang="en">Reach the committee</span></h2>
+        <p><span lang="hi">चैती दुर्गा पूजा समिति एवं समस्त ग्रामवासी, सरिसब, बेनीपट्टी, मधुबनी, बिहार</span><span lang="en">Chaiti Durga Puja Samiti and the villagers of Sarisab, Benipatti, Madhubani, Bihar</span></p>
+      </div>
+      <ul class="links">
+        <li><a href="tel:+917004380032">+91 70043 80032</a></li>
+        <li><a href="mailto:chaitidurgasamitisarisab@gmail.com">chaitidurgasamitisarisab<wbr>@gmail.com</a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=100064842574507" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://www.google.com/maps/search/?api=1&query=Chaiti+Durga+Sthan+Sarisab+Benipatti" target="_blank" rel="noopener"><span lang="hi">नक्शे पर खोजें</span><span lang="en">Find it on the map</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="band ink">
+    <div class="wrap">
+      <p><span lang="hi">स्रोत:</span><span lang="en">Sources:</span>
+        <a href="https://www.mybenipatti.in/2023/03/blog-post_80.html" target="_blank" rel="noopener">BNN News, 2023</a>,
+        <a href="https://www.mybenipatti.in/2020/06/13-Lakh-Ke-Yojana-Se-Banegi-Sadak.html" target="_blank" rel="noopener">BNN News, 2020</a>,
+        <a href="https://www.drikpanchang.com/navratri/chaitra-vasant-navratri-dates.html?year=2027" target="_blank" rel="noopener">Drik Panchang</a>,
+        <a href="https://en.wikipedia.org/wiki/Belnati_Beltodi" target="_blank" rel="noopener">Belnyoti, Wikipedia</a></p>
+      <p><span lang="hi">3D दृश्य मिथिला चित्रकला से प्रेरित कल्पना है, मंदिर का वास्तविक चित्र नहीं।</span><span lang="en">The 3D scene is imagined in the spirit of Mithila painting. It is not a likeness of the actual temple.</span></p>
+    </div>
+  </footer>
+</div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
