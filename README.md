@@ -24,6 +24,7 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 | मूर्ति का आकार | `tools/bake.mjs`, फिर `node tools/bake.mjs` |
 | गाँव के लोगों का आकार | `tools/bake-people.mjs`, फिर `node tools/bake-people.mjs` |
 | कौन कहाँ खड़ा है, कपड़ों के रंग, ढोल, थाली | `src/people.js` में `CROWD` |
+| ढोल की ध्वनि, ताल और गति | `src/dhol.js` में `HAND`, `STICK`, `TEMPO` |
 
 `studio.html` सिर्फ मूर्ति को पास से देखने के लिए है (dev में), और `studio.html?gaon` गाँव के लोगों को। पुराना डिज़ाइन `archive/v1-parikrama/` में है।
 

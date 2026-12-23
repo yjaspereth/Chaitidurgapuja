@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { canvas, tex, TAU } from './tex.js';
 import { lathe, tube } from './murti.js';
+import { TEMPO } from './dhol.js';
 
 /* The villagers. Each one is a skinned body made from the parts in public/gaon.bin (tools/bake-people.mjs),
    with hands and feet placed by inverse kinematics so sticks land on drums and feet stay on the ground. */
@@ -162,7 +163,7 @@ export async function buildPeople(P, list, rest = () => {}) {
   const aimL = V(), aimR = V(), ZZ = V(0, 0, 1), point = (m, h, q, hand, aim) => { Q1.copy(q).multiply(hand.quaternion); A.copy(m.position).applyQuaternion(Q1).add(h); A.subVectors(aim, A).normalize(); Q2.setFromUnitVectors(ZZ, A); m.quaternion.copy(Q1.invert()).multiply(Q2); };
   const hl = V(), hr = V(), pL = V(), pR = V(), f = V(), A = V(), inv = new THREE.Quaternion(), pk = V(0, .1, 1), o = new THREE.Object3D(), hit = (x) => Math.abs(Math.sin(x)) ** .65;
   function update(time) {
-    const beat = time * Math.PI * 2 * 1.02; // about two drum strokes a second
+    const beat = time * Math.PI * 2 * TEMPO; // the sound in dhol.js keeps the same time
     for (const p of people) {
       const { d, bones: b, J, ph, pr } = p, w = beat + ph * .35, go = d.dance ?? .5, drum = d.role === 'dhol' || d.role === 'nagara', sw = Math.sin(w * .5 + ph), up = hit(w * .5 + ph * .2);
       b[0].position.set(sw * .035 * go, .92 - .035 * go * (1 - up) - .012, 0); b[0].rotation.set(0, sw * .16 * go, -sw * .05 * go); b[1].rotation.set(drum ? -.06 : .02, -sw * .10 * go, sw * .05 * go); b[2].rotation.set((drum ? -.05 : 0) + Math.sin(w) * .02 * go, Math.sin(w * .5 + ph + .6) * .10 * go, sw * .04 * go);
@@ -221,7 +222,7 @@ export const CROWD = [
   { at: [-3.05, 2.45], turn: face(0.5), role: 'dhol', face: 3, dance: .95, wear: [['kurta', '#f1a51e'], ['dhoti', '#f3ecdd'], ['turban', '#c81e5a']], ink: '#7a1018', ph: .1 },
   { at: [-2.65, 1.35], turn: face(0.6), role: 'nagara', face: 1, dance: .85, wear: [['shirt', '#2e6fa3'], ['pants', '#3a3630'], ['scarf', '#f1e7d0', 3]], ink: '#c4161f', ph: .2 },
   { at: [-1.85, 2.65], turn: face(0.5), role: 'pipahi', face: 2, dance: .45, wear: [['kurta', '#f4eee0'], ['dhoti', '#f6f0e2'], ['turban', '#f0e6cf']], ink: '#c9b48a' },
-  { extra: 1, at: [-3.75, -.35], turn: face(0.7), role: 'jhaal', face: 0, dance: .8, wear: [['kurta', '#d9561d'], ['dhoti', '#efe5cf'], ['scarf', '#f1e7d0', 3]], ink: '#c4161f' },
+  { extra: 1, at: [-3.75, -.35], turn: face(0.7), role: 'jhaal', face: 0, dance: .8, wear: [['kurta', '#d9561d'], ['dhoti', '#efe5cf'], ['scarf', '#f1e7d0', 3]], ink: '#c4161f', ph: .05 },
   // children in front, and those standing across the road under the gate
   { at: [-.95, -1.55], turn: face(0.7), role: 'throw', face: 4, fem: 1, dance: .35, wear: W('#c4122b', '#1d6b3a', 1), ink: '#ffcf5a' },
   { at: [-.75, -.45], turn: face(0.65), role: 'thali', face: 5, fem: 1, dance: .25, wear: W('#e59a17', '#a5122a', 1, 1.6), ink: '#a5122a' },

@@ -1,4 +1,5 @@
 import { createScene } from './scene.js';
+import { createDhol } from './dhol.js';
 
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
@@ -68,8 +69,21 @@ $('#vids').onclick = (ev) => {
   f.allow = 'autoplay; encrypted-media; fullscreen'; f.allowFullscreen = true;
   f.referrerPolicy = 'strict-origin-when-cross-origin';
   f.title = b.getAttribute('aria-label');
-  b.replaceWith(f);
+  b.replaceWith(f); sound(false); // the video has its own sound
 };
+
+/* ---------- dhol: silent until asked for, faint at first and full at the gate ---------- */
+const dhol = createDhol(() => (scene && !still ? scene.time : 0), () => {
+  const beyond = Math.max(0, scrollY - top - span) / innerHeight; // softer again once the page is being read
+  return beyond > 0 ? Math.max(0, 1 - beyond * 1.1) : Math.min(1, Math.max(0, (pos ?? 0) / 3));
+});
+async function sound(v) {
+  const b = $('#sound'); try { await dhol.toggle(v); } catch (e) { console.warn('Sound is not available', e); }
+  b.setAttribute('aria-pressed', dhol.on);
+}
+$('#sound').onclick = () => sound();
+document.addEventListener('visibilitychange', () => dhol.hush(document.hidden));
+if (import.meta.env.DEV) window.__dhol = dhol;
 
 /* ---------- the journey: scroll moves the camera and the hour, the tractor keeps rolling ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
