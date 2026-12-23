@@ -72,11 +72,15 @@ $('#vids').onclick = (ev) => {
   b.replaceWith(f); songWanted = false; song?.toggle(false); // one sound at a time
 };
 
-/* ---------- bhajan ---------- */
+/* ---------- bhajan: soft down the road, full at the gate ---------- */
 let song = null, songWanted = true;
 const songButton = $('#sound');
 function startSong() {
-  createSong((on) => songButton.setAttribute('aria-pressed', on))
+  const near = () => {
+    const beyond = Math.max(0, scrollY - top - span) / innerHeight; // softer again once the page is being read
+    return beyond > 0 ? Math.max(0, 1 - beyond * 1.1) : Math.min(1, Math.max(0, (pos ?? 0) / 3));
+  };
+  createSong(near, (on) => songButton.setAttribute('aria-pressed', on))
     .then((s) => { song = s; songButton.hidden = false; if (!songWanted) s.toggle(false); if (import.meta.env.DEV) window.__song = s; })
     .catch((e) => { console.warn('The bhajan could not be loaded', e); songButton.hidden = true; });
 }

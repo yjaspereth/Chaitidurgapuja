@@ -24,7 +24,7 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 | मूर्ति का आकार | `tools/bake.mjs`, फिर `node tools/bake.mjs` |
 | गाँव के लोगों का आकार | `tools/bake-people.mjs`, फिर `node tools/bake-people.mjs` |
 | कौन कहाँ खड़ा है, कपड़ों के रंग, ढोल, थाली | `src/people.js` में `CROWD` |
-| पृष्ठभूमि का भजन | `public/bhajan.mp3`; आरंभ का सेकंड `src/song.js` में `SONG` |
+| पृष्ठभूमि का भजन | `public/bhajan.mp3`; दूर और द्वार पर ध्वनि का स्तर `src/song.js` में `SONG` |
 
 `studio.html` सिर्फ मूर्ति को पास से देखने के लिए है (dev में), और `studio.html?gaon` गाँव के लोगों को। पुराना डिज़ाइन `archive/v1-parikrama/` में है।
 
