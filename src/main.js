@@ -80,13 +80,15 @@ function startSong() {
     const beyond = Math.max(0, scrollY - top - span) / innerHeight; // softer again once the page is being read
     return beyond > 0 ? Math.max(0, 1 - beyond * 1.1) : Math.min(1, Math.max(0, (pos ?? 0) / 3));
   };
-  createSong(near, (on) => songButton.setAttribute('aria-pressed', on))
+  createSong(near, (on) => { songButton.setAttribute('aria-pressed', on); if (on) enter(); }, () => { if (!entered) { root.classList.add('waiting'); welcome.hidden = false; $('main').inert = true; } })
     .then((s) => { song = s; songButton.hidden = false; if (!songWanted) s.toggle(false); if (import.meta.env.DEV) window.__song = s; })
-    .catch((e) => { console.warn('The bhajan could not be loaded', e); songButton.hidden = true; });
+    .catch((e) => { console.warn('The bhajan could not be loaded', e); songButton.hidden = true; enter(); });
 }
 songButton.onclick = () => song?.toggle();
-// after the page and its fonts, so the first picture is not held up
-if (document.readyState === 'complete') startSong(); else addEventListener('load', startSong, { once: true });
+/* Shown only where the browser keeps a page silent until it is touched: one tap opens the page and starts the bhajan */
+const welcome = $('#welcome'); let entered = false;
+function enter() { if (entered) return; entered = true; root.classList.remove('waiting'); $('main').inert = false; setTimeout(() => { welcome.hidden = true; }, 900); }
+welcome.onclick = enter;
 
 /* ---------- the journey: scroll moves the camera and the hour, the tractor keeps rolling ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,5 +127,6 @@ function frame(t) {
   scene?.render(pos, still ? 0 : Math.min(0.05, real));
 }
 requestAnimationFrame(frame);
+startSong(); // first of all, before the scene is built
 createScene($('#world'), still).then((s) => { scene = s; seen = sum = 0; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [q, cap]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)), 300); })
   .catch((e) => console.warn('3D scene unavailable, showing the page without it', e));

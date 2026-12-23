@@ -27,6 +27,15 @@ nav{display:flex;gap:26px}nav a{text-decoration:none;padding:9px 0}nav a:hover{t
 #sound[hidden]{display:none}
 #lang:hover{background:#fff;color:var(--deep)}
 
+/* the door: only where the browser wants a tap before any sound */
+#welcome{position:fixed;inset:0;z-index:4;display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:14px;padding:clamp(78px,11vh,120px) var(--g) clamp(24px,5vh,48px);text-align:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .9s;background:linear-gradient(rgba(26,10,12,.5),rgba(26,10,12,.12) 38%,rgba(26,10,12,.12) 56%,rgba(26,10,12,.72) 82%);text-shadow:0 2px 26px rgba(20,5,5,.7)}
+#welcome[hidden]{display:none}
+.waiting{overflow:hidden}.waiting #welcome{opacity:1;pointer-events:auto;transition:none}
+.jai{font:400 clamp(60px,8.8vw,140px)/1.1 "Tiro Devanagari Hindi","Noto Serif Devanagari",Georgia,serif}
+#welcome button{font:700 22px/1 Mukta,sans-serif;background:var(--gold);color:var(--deep);border:0;border-radius:99px;min-height:60px;padding:4px 44px 0;cursor:pointer}
+#welcome:hover button{background:#fff}
+.waiting :is(.s0,#clock){opacity:0}#clock{transition:opacity .9s}
+
 #journey{height:620vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:linear-gradient(#3a4a6b,#b98078 45%,#f0a868 62%,#7a5230 63%,#2a1a12)}
 #world{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
