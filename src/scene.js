@@ -112,5 +112,5 @@ export async function createScene(canvas, still) {
   };
   // draw every stage once while loading, so nothing has to compile during the scroll
   { const keep = [time, dist, intro]; for (const p of [3, 1.8, 0]) render(p, 0); lastGate = null; [time, dist, intro] = keep; }
-  return { render, resize, welcome, get time() { return time; }, setQuality(n) { q = n; resize(); }, parts: { scene, veh, v, maiya, r, key }, info: r.info, get q() { return q; }, skip() { intro = 1; } };
+  return { render, resize, welcome, setQuality(n) { q = n; resize(); }, parts: { scene, veh, v, maiya, r, key }, info: r.info, get q() { return q; }, skip() { intro = 1; } };
 }

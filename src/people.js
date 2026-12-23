@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { canvas, tex, TAU } from './tex.js';
 import { lathe, tube } from './murti.js';
-import { TEMPO } from './dhol.js';
 
 /* The villagers. Each one is a skinned body made from the parts in public/gaon.bin (tools/bake-people.mjs),
    with hands and feet placed by inverse kinematics so sticks land on drums and feet stay on the ground. */
@@ -163,7 +162,7 @@ export async function buildPeople(P, list, rest = () => {}) {
   const aimL = V(), aimR = V(), ZZ = V(0, 0, 1), point = (m, h, q, hand, aim) => { Q1.copy(q).multiply(hand.quaternion); A.copy(m.position).applyQuaternion(Q1).add(h); A.subVectors(aim, A).normalize(); Q2.setFromUnitVectors(ZZ, A); m.quaternion.copy(Q1.invert()).multiply(Q2); };
   const hl = V(), hr = V(), pL = V(), pR = V(), f = V(), A = V(), inv = new THREE.Quaternion(), pk = V(0, .1, 1), o = new THREE.Object3D(), hit = (x) => Math.abs(Math.sin(x)) ** .65;
   function update(time) {
-    const beat = time * Math.PI * 2 * TEMPO; // the sound in dhol.js keeps the same time
+    const beat = time * Math.PI * 2 * 1.02; // about two drum strokes a second
     for (const p of people) {
       const { d, bones: b, J, ph, pr } = p, w = beat + ph * .35, go = d.dance ?? .5, drum = d.role === 'dhol' || d.role === 'nagara', sw = Math.sin(w * .5 + ph), up = hit(w * .5 + ph * .2);
       b[0].position.set(sw * .035 * go, .92 - .035 * go * (1 - up) - .012, 0); b[0].rotation.set(0, sw * .16 * go, -sw * .05 * go); b[1].rotation.set(drum ? -.06 : .02, -sw * .10 * go, sw * .05 * go); b[2].rotation.set((drum ? -.05 : 0) + Math.sin(w) * .02 * go, Math.sin(w * .5 + ph + .6) * .10 * go, sw * .04 * go);

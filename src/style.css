@@ -24,6 +24,7 @@ nav{display:flex;gap:26px}nav a{text-decoration:none;padding:9px 0}nav a:hover{t
 #sound:hover{background:#fff;color:var(--deep)}
 #sound[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--deep)}
 #sound[aria-pressed=false] :is(.waves,.live),#sound[aria-pressed=true] :is(.cross,.off){display:none}
+#sound[hidden]{display:none}
 #lang:hover{background:#fff;color:var(--deep)}
 
 #journey{height:620vh;position:relative}
