@@ -4,6 +4,7 @@ import { mergeStill } from './merge.js';
 import { loadParts, buildMaiya } from './murti.js';
 import { buildTractor } from './tractor.js';
 import { buildVillage } from './village.js';
+import { buildPeople, buildFlowers, CROWD } from './people.js';
 
 const mix = THREE.MathUtils.lerp, sst = THREE.MathUtils.smoothstep;
 /* camera for each part of the journey: position, target, picture shift (x: share of width, y: share of height) */
@@ -11,7 +12,7 @@ const WIDE = [
   { p: [.9, 1.9, 15.6], t: [-.1, 2.35, 0], f: 30, s: [0, .0] },
   { p: [-1.5, 3.1, 5.3], t: [-2.35, 2.72, 0], f: 34, s: [-.17, .05] },
   { p: [9.2, 1.45, 6.6], t: [-.4, 2.0, 0], f: 34, s: [-.15, .02] },
-  { p: [-7.4, 2.3, 10.2], t: [2.6, 2.7, -.4], f: 40, s: [.02, .04] },
+  { p: [-6.9, 2.2, 9.9], t: [2.75, 2.6, -.4], f: 40, s: [.02, .035] },
 ];
 const TALL = [
   { p: [.3, 2.5, 19.5], t: [-.35, 2.2, 0], f: 49, s: [0, .02] },
@@ -78,20 +79,22 @@ export async function createScene(canvas, still) {
   let time = 0, dist = 40, intro = still ? 1 : 0, lastGate = null, vx = 0;
   const A = new THREE.Vector3(), B = new THREE.Vector3(), dayFog = new THREE.Color(1.12, .55, .20), duskFog = new THREE.Color(.36, .13, .13), nightFog = new THREE.Color(.026, .02, .042);
   /* p: 0 side view, 1 Maiya, 2 front at dusk, 3 the lit gate at night */
+  let crowd = null, flowers = null, lastP = 0;
   function render(p, dt) {
-    time += dt; intro = Math.min(1, intro + dt / 6.5);
+    lastP = p; time += dt; intro = Math.min(1, intro + dt / 6.5);
     const night = sst(p, .9, 2.55), arrive = sst(p, 2.25, 3), e = 1 - (1 - intro) ** 3, x0 = mix(-(tall ? 11 : 15.5), 0, e), x = x0 + arrive * 1.2;
     const gx = mix(90, 10.4, arrive), v0 = 2.7 * (1 - arrive * .96), roll = lastGate === null ? 0 : lastGate - gx; lastGate = gx;
     const world = v0 * dt + roll; dist += world; const run = world + (x - vx); vx = x; veh.root.position.x = x;
     for (const [w, R] of veh.wheels) w.userData.spin.rotation.z -= run / R;
     const sp = dt ? Math.min(3, Math.abs(run / dt)) : 0, j = Math.min(1, sp / 2.5), n1 = Math.sin(time * 7.3) * .5 + Math.sin(time * 11.9) * .3 + Math.sin(time * 3.1) * .6;
     veh.body.position.y = n1 * .008 * j + Math.sin(time * 41) * .0012; veh.body.rotation.z = Math.sin(time * 5.1) * .004 * j; veh.bed.position.y = Math.sin(time * 5.7 + 1) * .010 * j + Math.sin(time * 9.7) * .005 * j; veh.bed.rotation.x = Math.sin(time * 2.9) * .008 * j; veh.bed.rotation.z = Math.sin(time * 4.3 + 2) * .004 * j;
-    if (dt) veh.wave(time); veh.lights(night, time); v.gate.position.x = gx; v.lamp.position.x = gx - 2.6; v.lamp.intensity = night * 34 * arrive; v.gate.visible = p > 1.6; v.update(dist, sp, time, dt, night, x);
+    if (dt) veh.wave(time); veh.lights(night, time); v.gate.position.x = gx; v.lamp.position.x = gx - 5.2; v.lamp.intensity = night * 84 * arrive; v.gate.visible = p > 1.6; v.update(dist, sp, time, dt, night, x);
+    if (crowd && (crowd.root.visible = arrive > .02)) { crowd.root.position.x = gx; crowd.update(time); flowers.update(time); }
 
     U.n.value = night; U.t.value = time; const f = scene.fog; f.color.copy(dayFog).lerp(duskFog, sst(night, 0, .55)).lerp(nightFog, sst(night, .5, 1)); f.near = mix(34, 16, night); f.far = mix(270, 110, night);
     const nk = night > .5; if ((scene.environment === envNight) !== nk) scene.environment = nk ? envNight : envDay; scene.environmentIntensity = nk ? mix(1.0, .42, (night - .5) * 2) : mix(.95, .55, night * 2);
     key.intensity = mix(7.2, .28, sst(night, 0, .75)); key.color.set('#ffb566').lerp(pc.set('#8fa4ff'), sst(night, .45, .9)); key.position.copy(SUN).multiplyScalar(24).add(A.set(x - .3, 1.5, 0)); key.target.position.set(x - .3, 1.5, 0); hemi.intensity = mix(1.0, .1, night);
-    lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210; r.info.reset(); // the shadow of the procession hardly changes, so refresh it every other frame
+    lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so refresh it every other frame
     r.shadowMap.needsUpdate = tick++ % 2 === 0;
 
     for (let i = 0; i < pn; i++) { const q = ps[i]; q[0] += dt * (.10 + q[3] * .008); if (q[0] > 1) q[0] = 0; const u = q[0]; po.position.set(x - 2.2 + (q[1] - .5) * 2.6 - u * 6 * (.5 + q[2]), Math.max(.02, 3.4 * (1 - u * 1.05) * (.6 + q[1] * .5) + Math.sin(time * 2 + q[3]) * .08), (q[2] - .35) * 3.2 + Math.sin(time + q[3]) * .2); po.rotation.set(time * 3 + q[3], time * 2 + q[3], 0); po.updateMatrix(); pet.setMatrixAt(i, po.matrix); } pet.instanceMatrix.needsUpdate = true;
@@ -102,7 +105,12 @@ export async function createScene(canvas, still) {
     const f0 = i || !tall ? a.f : 2 * Math.atan(Math.tan(a.f * Math.PI / 360) * Math.min(1, .47 / cam.aspect)) * 180 / Math.PI; cam.fov = mix(f0, b.f, t); cam.setViewOffset(W, H, mix(a.s[0], b.s[0], t) * W, mix(a.s[1], b.s[1], t) * H, W, H); sky.position.copy(cam.position);
     glow.render(scene, cam, mix(.10, .42, night));
   }
+  // the villagers come in after the first picture is up, a person at a time, and are drawn once before anyone scrolls to them
+  const welcome = async () => {
+    const list = small ? CROWD.filter((d) => !d.extra) : CROWD, G = await loadParts('gaon.bin'), c = await buildPeople(G, list, () => new Promise((ok) => setTimeout(ok, 12)));
+    flowers = buildFlowers(list, small ? 150 : 340); c.root.add(flowers.mesh); crowd = c; scene.add(c.root); const keep = [time, dist, intro, lastP]; render(3, 0); lastGate = null; [time, dist, intro] = keep; render(keep[3], 0);
+  };
   // draw every stage once while loading, so nothing has to compile during the scroll
   { const keep = [time, dist, intro]; for (const p of [3, 1.8, 0]) render(p, 0); lastGate = null; [time, dist, intro] = keep; }
-  return { render, resize, setQuality(n) { q = n; resize(); }, parts: { scene, veh, v, maiya, r, key }, info: r.info, get q() { return q; }, skip() { intro = 1; } };
+  return { render, resize, welcome, setQuality(n) { q = n; resize(); }, parts: { scene, veh, v, maiya, r, key }, info: r.info, get q() { return q; }, skip() { intro = 1; } };
 }

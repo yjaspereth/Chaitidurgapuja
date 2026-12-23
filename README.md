@@ -22,8 +22,10 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 | सड़क, गेहूँ, पेड़, गेट | `src/village.js` |
 | मैया की सजावट, चेहरा, शेर | `src/murti.js` |
 | मूर्ति का आकार | `tools/bake.mjs`, फिर `node tools/bake.mjs` |
+| गाँव के लोगों का आकार | `tools/bake-people.mjs`, फिर `node tools/bake-people.mjs` |
+| कौन कहाँ खड़ा है, कपड़ों के रंग, ढोल, थाली | `src/people.js` में `CROWD` |
 
-`studio.html` सिर्फ मूर्ति को पास से देखने के लिए है (dev में)। पुराना डिज़ाइन `archive/v1-parikrama/` में है।
+`studio.html` सिर्फ मूर्ति को पास से देखने के लिए है (dev में), और `studio.html?gaon` गाँव के लोगों को। पुराना डिज़ाइन `archive/v1-parikrama/` में है।
 
 2027 की तिथियाँ अनुमान हैं। समिति से पक्की होने पर ही "संभावित" हटाएँ।
 

@@ -97,7 +97,7 @@ export function buildVillage(lite) {
     gate.add(garlands([{ r: .1, cols: ['#ff8a00', '#ffb400', '#fff3dc'], pts: Array.from({ length: 21 }, (_, i) => { const a = i / 20 * Math.PI; return [-.5, 3.1 + Math.sin(a) * 1.9, Math.cos(a) * 3.6]; }) }], 1.5));
   }
   // kept outside the gate: hiding a light makes every material recompile
-  const lamp = new THREE.PointLight('#ffb46a', 0, 26, 1.6); lamp.position.set(0, 4.2, 0); root.add(lamp);
+  const lamp = new THREE.PointLight('#ffb46a', 0, 26, 1.6); lamp.position.set(0, 4.4, 5.4); root.add(lamp);
 
   /* ---------- dust from the wheels ---------- */
   const DN = lite ? 40 : 70, dg = new THREE.BufferGeometry(), dp = new Float32Array(DN * 3).fill(-99), da = new Float32Array(DN), ds = new Float32Array(DN), life = Float32Array.from({ length: DN }, () => rnd(0, 1)); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('a', new THREE.BufferAttribute(da, 1)); dg.setAttribute('s', new THREE.BufferAttribute(ds, 1));

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { canvas, tex, noise, normalMap, rnd, TAU } from './tex.js';
 
-export async function loadParts(onProgress) {
-  const r = await fetch(`${import.meta.env.BASE_URL}murti.bin`); if (!r.ok) throw new Error('murti.bin ' + r.status);
+export async function loadParts(file = 'murti.bin') {
+  const r = await fetch(import.meta.env.BASE_URL + file); if (!r.ok) throw new Error(`${file} ${r.status}`);
   const buf = await r.arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, jl))), base = 4 + jl, out = {};
   for (const [k, h] of Object.entries(H)) {
     const q = new Uint16Array(buf, base + h.p, h.n * 3), p = new Float32Array(h.n * 3); for (let i = 0; i < p.length; i++) p[i] = h.lo[i % 3] + q[i] / 65535 * h.S[i % 3];

@@ -108,5 +108,5 @@ function frame(t) {
   scene?.render(pos, still ? 0 : Math.min(0.05, real));
 }
 requestAnimationFrame(frame);
-createScene($('#world'), still).then((s) => { scene = s; seen = sum = 0; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [q, cap]; root.classList.add('ready'); })
+createScene($('#world'), still).then((s) => { scene = s; seen = sum = 0; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [q, cap]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)), 300); })
   .catch((e) => console.warn('3D scene unavailable, showing the page without it', e));
