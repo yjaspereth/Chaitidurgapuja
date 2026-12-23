@@ -8,19 +8,19 @@ const both = (hi, en) => `<span lang="hi">${hi}</span><span lang="en">${en}</spa
 const START = '2027-04-07'; // Kalash Sthapana
 const LAST = '2027-04-16';
 const days = [
-  ['2027-04-06', 'कलश शोभायात्रा', 'Kalash procession', 'सुबह शोभायात्रा, शाम को भजन-कीर्तन', 'Procession in the morning, bhajan-kirtan in the evening'],
-  ['2027-04-07', 'कलश स्थापना', 'Kalash Sthapana', 'नवरात्र का पहला दिन', 'First day of Navratri'],
-  ['2027-04-12', 'बेलन्योति', 'Belnyoti', 'बेल वृक्ष को निमंत्रण', 'Invitation to the bel tree'],
-  ['2027-04-13', 'महासप्तमी', 'Maha Saptami', 'रात में निशा पूजा और प्रतियोगिता', 'Nisha Puja and a competition at night'],
-  ['2027-04-14', 'महाष्टमी', 'Maha Ashtami', 'रात में सांस्कृतिक कार्यक्रम', 'Cultural programme at night'],
-  ['2027-04-15', 'महानवमी', 'Maha Navami', 'हवन, कुमारी-बटुक भोजन, रात में सांस्कृतिक कार्यक्रम', 'Havan, Kumari-Batuk Bhojan, cultural programme at night'],
-  ['2027-04-16', 'विजयादशमी', 'Vijayadashami', 'देवी विसर्जन', 'Immersion of the goddess'],
+  ['2027-04-06', 'कलश शोभायात्रा', 'Kalash procession', 'प्रातः शोभायात्रा, सायं भजन-कीर्तन', 'Procession in the morning, bhajan-kirtan in the evening'],
+  ['2027-04-07', 'कलश स्थापना', 'Kalash Sthapana', 'नवरात्र का प्रथम दिवस', 'First day of Navratri'],
+  ['2027-04-12', 'बेलन्योति', 'Belnyoti', 'बिल्व वृक्ष को निमंत्रण', 'Invitation to the bel tree'],
+  ['2027-04-13', 'महासप्तमी', 'Maha Saptami', 'रात्रि में निशा पूजा एवं प्रतियोगिता', 'Nisha Puja and a competition at night'],
+  ['2027-04-14', 'महाष्टमी', 'Maha Ashtami', 'रात्रि में सांस्कृतिक कार्यक्रम', 'Cultural programme at night'],
+  ['2027-04-15', 'महानवमी', 'Maha Navami', 'हवन, कुमारी-बटुक भोजन, रात्रि में सांस्कृतिक कार्यक्रम', 'Havan, Kumari-Batuk Bhojan, cultural programme at night'],
+  ['2027-04-16', 'विजयादशमी', 'Vijayadashami', 'देवी प्रतिमा का विसर्जन', 'Immersion of the goddess'],
 ];
 const videos = [
   ['1rIQ9C3xDG4', 'चैती दुर्गा पूजा स्थान, सरिसब', 'Chaiti Durga Puja Sthan, Sarisab'],
   ['lkUxfE-eXX4', 'माँ बेल्ही भगवती की आरती, 2024', 'Aarti of Maa Belhi Bhagwati, 2024'],
-  ['z_FMq8404i4', 'माता रानी का विसर्जन', 'Visarjan of Mata Rani'],
-  ['gz00Tf0XuhA', 'मूर्ति के लिए मिट्टी पूजन', 'Worship of the clay for the image'],
+  ['z_FMq8404i4', 'माँ भगवती की प्रतिमा का विसर्जन', 'Visarjan of Mata Rani'],
+  ['gz00Tf0XuhA', 'प्रतिमा निर्माण हेतु मृत्तिका पूजन', 'Worship of the clay for the image'],
   ['cEtWYJacMfo', 'चैती दुर्गा पूजा, 2020', 'Chaiti Durga Puja, 2020'],
 ];
 
@@ -49,8 +49,8 @@ const nums = [...units.querySelectorAll('.num')];
 function tick() {
   const now = Date.now(), s = Math.max(0, Math.floor((target - now) / 1000));
   if (!s) {
-    units.innerHTML = `<p class="num">${now > end ? both('जय माता दी', 'Jai Mata Di') : both('पूजा चल रही है', 'The puja is under way')}</p>`;
-    if (now > end) $('#clock .date').innerHTML = both('अगली पूजा की तिथियाँ जल्द', 'Dates for the next puja will follow');
+    units.innerHTML = `<p class="num">${now > end ? both('जय माता दी', 'Jai Mata Di') : both('पूजा महोत्सव जारी है', 'The puja is under way')}</p>`;
+    if (now > end) $('#clock .date').innerHTML = both('आगामी पूजा की तिथियाँ शीघ्र घोषित होंगी', 'Dates for the next puja will follow');
     return;
   }
   [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach((n, i) => { const t = i ? String(n).padStart(2, '0') : String(n); if (nums[i].textContent !== t) nums[i].textContent = t; });
