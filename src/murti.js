@@ -26,8 +26,10 @@ export function garlands(list, gap = 1.45, small = false) {
   for (const { pts, r, cols } of list) { const c = curve(pts), L = c.getLength(), n = Math.max(2, Math.round(L / (r * gap))); for (let i = 0; i <= n; i++) items.push([c.getPointAt(i / n), r, cols[i % cols.length]]); }
   const m = new THREE.InstancedMesh(marigoldLow(small ? 1 : 2), mariMat, items.length), o = new THREE.Object3D(), c = new THREE.Color();
   items.forEach(([p, r, k], i) => { o.position.copy(p).add(V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(r * .16)); o.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); o.scale.setScalar(r * rnd(.92, 1.14)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(k).multiplyScalar(rnd(.82, 1.1))); });
-  m.castShadow = !small; m.receiveShadow = true; m.frustumCulled = false; return m;
+  m.userData.mari = small ? 1 : 2; m.castShadow = !small; m.receiveShadow = true; m.frustumCulled = false; return m;
 }
+/* simpler flowers for the weakest devices */
+export const lightFlowers = (root, on) => root.traverse((o) => { if (o.userData.mari) o.geometry = marigoldLow(o.userData.mari - (on ? 1 : 0)); });
 const mlow = {}; function marigoldLow(d) { if (mlow[d]) return mlow[d]; const g = new THREE.IcosahedronGeometry(1, d); const p = g.attributes.position, col = new Float32Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); const th = Math.acos(v.y), ph = Math.atan2(v.z, v.x), h = Math.abs(Math.sin(ph * 5 + th * 4)) * .5 + Math.abs(Math.sin(th * 9 + ph)) * .5, r = .8 + .28 * h; p.setXYZ(i, v.x * r, v.y * r * .82, v.z * r); const s = .4 + .6 * h; col[i * 3] = s; col[i * 3 + 1] = s * s; col[i * 3 + 2] = s * s; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return (mlow[d] = g); }
 const O1 = '#ff8a00', O2 = '#ffb400', W = '#fff3dc', RD = '#c1121f';
 

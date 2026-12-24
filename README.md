@@ -21,6 +21,7 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 | ट्रैक्टर और ट्रॉली | `src/tractor.js` |
 | सजावट: छतरी, झालर, फूल, चित्रकारी, बल्ब | `src/decor.js` |
 | आकाश की आतिशबाज़ी | `src/fireworks.js` |
+| हर उपकरण की क्षमता के अनुसार गुणवत्ता (स्तर 0 से 4) | `src/device.js`; जाँच के लिए पते में `?level=0` जोड़ें |
 | सड़क, गेहूँ, पेड़, गेट | `src/village.js` |
 | मैया की सजावट, चेहरा, शेर | `src/murti.js` |
 | मूर्ति का आकार | `tools/bake.mjs`, फिर `node tools/bake.mjs` |

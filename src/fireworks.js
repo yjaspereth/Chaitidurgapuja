@@ -11,7 +11,7 @@ const KIND = [ // speed, drag, tail (s), fall, life (s), ring, how often
 const HUES = [['#ff2418', '#ffb01e'], ['#ffa01e', '#ff2a18'], ['#1fdc4e', '#ffd23a'], ['#2f6cff', '#ff3fc0'], ['#ff2a9a', '#ffc02e'], ['#9a3cff', '#2fd8ff'], ['#ffd58a', '#ff5a14']];
 
 export function createFireworks(small) {
-  const N = small ? 5 : 8, STARS = small ? 120 : 210, ROCKET = 5, per = STARS + ROCKET, root = new THREE.Group();
+  let live = 8; const N = 8, STARS = small ? 120 : 210, ROCKET = 5, per = STARS + ROCKET, root = new THREE.Group();
   const g = new THREE.InstancedBufferGeometry(), pos = [], idx = []; for (let i = 0; i <= SEG; i++) pos.push(i / SEG, -1, 0, i / SEG, 1, 0); for (let i = 0; i < SEG; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.instanceCount = N * per;
   const dir = [], inf = []; for (let b = 0; b < N; b++) { for (let i = 0; i < STARS; i++) { const core = i % 5 === 0, y = 1 - 2 * (i + .5) / STARS, r = Math.sqrt(1 - y * y), a = i * 2.39996 + b; dir.push(Math.cos(a) * r + (Math.random() - .5) * .10, y + (Math.random() - .5) * .10, Math.sin(a) * r + (Math.random() - .5) * .10); inf.push(b, core ? .46 + Math.random() * .08 : .93 + Math.random() * .12, Math.random(), core ? 1 : 0); } for (let i = 0; i < ROCKET; i++) { dir.push(Math.random() - .5, Math.random() - .5, Math.random() - .5); inf.push(b, 1, Math.random(), 2); } }
@@ -46,11 +46,12 @@ export function createFireworks(small) {
     c1.set(k.gold ? '#ffc04a' : h[0]); U.a.value[i].set(c1.r, c1.g, c1.b); c1.set(k.gold ? '#ff8a24' : h[1]); U.b.value[i].set(c1.r, c1.g, c1.b); s.age = -RISE; s.life = k.life * 1.12; s.wait = .1 + Math.random() * 1.6;
   }
   return { root, flash,
+    setShells(n) { live = Math.min(n, N); },
     setSize(w, h) { U.view.value.set(w, h); U.w.value = Math.max(1.05, h / 640); },
     /* power: how strongly they show; box: the part of the sky they use */
     update(dt, cam, power, box) {
       U.k.value = power; U.t.value += dt; flash.setRGB(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-      shells.forEach((s, i) => { s.age += dt; if (s.age > s.life) { s.wait -= dt; if (s.wait <= 0) launch(s, i, cam, box); } U.o.value[i].w = s.age; if (s.age > 0) { const e = Math.exp(-s.age * 3.2) * power, a = U.a.value[i]; flash.r += a.x * e; flash.g += a.y * e; flash.b += a.z * e; } });
+      shells.forEach((s, i) => { s.age += dt; if (s.age > s.life && i < live) { s.wait -= dt; if (s.wait <= 0) launch(s, i, cam, box); } U.o.value[i].w = s.age; if (s.age > 0) { const e = Math.exp(-s.age * 3.2) * power, a = U.a.value[i]; flash.r += a.x * e; flash.g += a.y * e; flash.b += a.z * e; } });
     },
     /* one still picture for people who ask for less motion, and for the first draw */
     pose(cam, box) { cam.updateMatrixWorld(); shells.forEach((s, i) => { launch(s, i, cam, box); s.age = i % 2 ? 99 : .5 + i * .12; U.o.value[i].w = s.age; }); },

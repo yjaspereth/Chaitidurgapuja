@@ -1,3 +1,4 @@
+import { createGovernor } from './device.js';
 import { createScene } from './scene.js';
 import { createSong } from './song.js';
 
@@ -106,20 +107,11 @@ function place() {
 }
 let scene = null, pos = null, last = performance.now(), shown = 0;
 measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
-/* Even pace. Never more than 60 pictures a second. A struggling device first gets fewer pixels, then a steady 30. */
-let cap = 60, q = 1, seen = 0, sum = 0, before = 0, settled = false;
-function pace(ms) {
-  if (ms > 120) { seen = sum = 0; return; } // a hidden tab or a page change, not slowness
-  sum += ms; if (++seen < 70) return;
-  const avg = sum / seen; seen = sum = 0;
-  if (cap === 30 || settled) { if (cap === 60 && avg > 27) settled = false; return; }
-  if (before && avg > before * 0.92 && avg < 27) { q = 1; before = 0; settled = true; scene.setQuality(q); return; } // pixels were not the limit
-  if (avg < 20.5) { before = 0; return; }
-  if (q > 0.7) { before = avg; q = q === 1 ? 0.84 : 0.7; scene.setQuality(q); } else if (avg > 27) cap = 30;
-}
+/* Even pace: never more than 60 pictures a second, and each device draws as much as it can hold (src/device.js) */
+let governor = null;
 function frame(t) {
   requestAnimationFrame(frame);
-  if (t - last < 1000 / cap - 5) return;
+  if (t - last < 1000 / (governor?.cap ?? 60) - 5) return;
   const gap = t - last;
   const real = Math.min(1, Math.max(0, (t - last) / 1000)); last = t;
   root.classList.toggle('past', scrollY > top + span + innerHeight * 0.5); // the marigolds belong to the gate, not to the page below
@@ -127,10 +119,10 @@ function frame(t) {
   const goal = place(); pos = pos === null || still ? goal : pos + (goal - pos) * (1 - Math.exp(-real * 4.5));
   const k = Math.abs(goal - Math.round(goal)) < 0.3 ? Math.round(goal) : -1;
   if (k !== shown) { shown = k; says.forEach((s, i) => s.classList.toggle('on', i === k)); }
-  if (scene && !still) pace(gap);
+  if (!still && !scene?.fixed) governor?.tick(gap);
   scene?.render(pos, still ? 0 : Math.min(0.05, real));
 }
 requestAnimationFrame(frame);
 startSong(); // first of all, before the scene is built
-createScene($('#world'), still).then((s) => { scene = s; seen = sum = 0; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [q, cap]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)), 300); })
+createScene($('#world'), still).then((s) => { scene = s; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [s.level, governor?.cap, s.device]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)).then(() => { governor = createGovernor(s.level, s.setLevel); document.addEventListener('visibilitychange', governor.reset); }), 300); })
   .catch((e) => console.warn('3D scene unavailable, showing the page without it', e));

@@ -37,6 +37,8 @@ export function buildVillage(lite) {
   const root = new THREE.Group(), layers = []; // layers scroll past as the tractor moves
   const layer = (L, make, copies = 3) => { const proto = new THREE.Group(); make(proto, L); const g = new THREE.Group(); for (let i = 0; i < copies; i++) { const c = i ? proto.clone() : proto; c.position.x = i * L; g.add(c); } root.add(g); layers.push([g, L, copies]); };
   const inst = (g, m, list, par, { shadow = false, color } = {}) => { const im = new THREE.InstancedMesh(g, m, list.length), o = new THREE.Object3D(), c = new THREE.Color(); list.forEach(([x, y, z, s = 1, r = 0, sy], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.scale.set(s, sy ?? s, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (color) im.setColorAt(i, color(c, i)); }); im.castShadow = shadow; im.receiveShadow = true; par.add(im); return im; };
+  // wheat and grass can be thinned evenly on weak devices: every second plant comes first, the rest after them
+  const half = (l) => [...l.filter((_, i) => i % 2 === 0), ...l.filter((_, i) => i % 2)], thin = (im) => { im.userData.full = im.count; return im; };
   const spread = (n, L, z0, z1, f) => Array.from({ length: n }, () => f(rnd(0, L), rnd(z0, z1)));
 
   /* ---------- road: dry clay with cart ruts ---------- */
@@ -51,17 +53,17 @@ export function buildVillage(lite) {
   const wc = canvas(512, 512, (g) => { g.clearRect(0, 0, 512, 512); g.lineCap = 'round'; for (let i = 0; i < 46; i++) { const x = 20 + i * 10.4 + rnd(-6, 6), lean = rnd(-34, 34), top = rnd(60, 160), hue = rnd(37, 50), l = 34 + i % 5 * 5; g.strokeStyle = `hsl(${hue} 48% ${l}%)`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 512); g.quadraticCurveTo(x, 300, x + lean, top + 50); g.stroke(); if (i % 2) { g.lineWidth = 4; g.beginPath(); g.moveTo(x, 440); g.quadraticCurveTo(x + lean * .4, 330, x + lean * 2.2, 330 + rnd(0, 60)); g.stroke(); } g.save(); g.translate(x + lean, top + 50); g.rotate(lean * .012); for (let k = 0; k < 9; k++) { g.fillStyle = `hsl(${hue} 58% ${l + 12 + (k % 2) * 8}%)`; g.beginPath(); g.ellipse((k % 2 ? 4 : -4), -k * 6.4, 4.4, 7, k % 2 ? .4 : -.4, 0, TAU); g.fill(); } g.strokeStyle = `hsl(${hue} 55% ${l + 24}%)`; g.lineWidth = 1.2; for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(0, -k * 6); g.lineTo(rnd(-20, 20), -k * 6 - 40); g.stroke(); } g.restore(); } });
   const wg = new THREE.PlaneGeometry(1.15, .95).translate(0, .46, 0); { const n = wg.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, .8, .6); }
   const wm = leafMat(tex(wc, { wrap: false }), { userData: { sway: .07 } }), wheatC = (c) => c.setHSL(rnd(.090, .118), rnd(.5, .75), rnd(.50, .74));
-  layer(48, (g, L) => { const rows = lite ? 26 : 40, per = lite ? 60 : 78, list = []; for (let r = 0; r < rows; r++) { const z = -5.6 - r * r * .012 - r * .42; for (let i = 0; i < per; i++) list.push([(i + rnd(0, 1)) * L / per, -.03, z + rnd(-.18, .18), rnd(.85, 1.2), rnd(-.45, .45)]); } inst(wg, wm, list, g, { color: wheatC }); });
+  layer(48, (g, L) => { const rows = lite ? 26 : 40, per = lite ? 60 : 78, list = []; for (let r = 0; r < rows; r++) { const z = -5.6 - r * r * .012 - r * .42; for (let i = 0; i < per; i++) list.push([(i + rnd(0, 1)) * L / per, -.03, z + rnd(-.18, .18), rnd(.85, 1.2), rnd(-.45, .45)]); } thin(inst(wg, wm, half(list), g, { color: wheatC })); });
   // near edge of the field, softly dark at the bottom of the frame
   const gc = canvas(512, 512, (g) => { g.clearRect(0, 0, 512, 512); for (let i = 0; i < 90; i++) { const x = rnd(40, 472), l = rnd(-120, 120), t = rnd(120, 420); g.strokeStyle = `hsl(${rnd(58, 92)} ${rnd(30, 48)}% ${rnd(17, 38)}%)`; g.lineWidth = rnd(3, 7); g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 512); g.quadraticCurveTo(x + l * .1, (512 + t) / 2, x + l, t); g.stroke(); } });
   const gm = leafMat(tex(gc, { wrap: false }), { userData: { sway: .08 } }), gg = new THREE.PlaneGeometry(.9, .55).translate(0, .26, 0); { const n = gg.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, .9, .43); }
-  layer(48, (g, L) => { inst(gg, gm, [...spread(420, L, -5.4, -3.3, (x, z) => [x, -.03, z, rnd(.35, .95), rnd(-.8, .8)]), ...spread(520, L, 3.3, 5.6, (x, z) => [x, -.03, z, rnd(.4, 1), rnd(-.8, .8)])], g); });
+  layer(48, (g, L) => { thin(inst(gg, gm, half([...spread(420, L, -5.4, -3.3, (x, z) => [x, -.03, z, rnd(.35, .95), rnd(-.8, .8)]), ...spread(520, L, 3.3, 5.6, (x, z) => [x, -.03, z, rnd(.4, 1), rnd(-.8, .8)])]), g)); });
 
   /* ---------- mango groves, taad palms, banana clumps ---------- */
-  const bark = new THREE.MeshStandardMaterial({ color: '#4b3a2c', roughness: .95 }), tg = [treeGeo(8.5, 4.6, lite ? 420 : 760), treeGeo(7, 3.9, lite ? 380 : 640)], thin = [treeGeo(8.5, 4.6, 230, 1.7), treeGeo(7, 3.9, 200, 1.7)], lm = leafMat(tex(leafCard('mango'), { wrap: false })), tr = lathe([[.42, 0], [.3, .6], [.24, 2], [.2, 4.4]], 10), shade = (c) => c.setHSL(rnd(.17, .25), rnd(.15, .4), rnd(.62, .95));
+  const bark = new THREE.MeshStandardMaterial({ color: '#4b3a2c', roughness: .95 }), tg = [treeGeo(8.5, 4.6, lite ? 420 : 760), treeGeo(7, 3.9, lite ? 380 : 640)], thinTree = [treeGeo(8.5, 4.6, 230, 1.7), treeGeo(7, 3.9, 200, 1.7)], lm = leafMat(tex(leafCard('mango'), { wrap: false })), tr = lathe([[.42, 0], [.3, .6], [.24, 2], [.2, 4.4]], 10), shade = (c) => c.setHSL(rnd(.17, .25), rnd(.15, .4), rnd(.62, .95));
   layer(118, (g, L) => {
     const near = [[14, -27, 1], [31, -33, 1.1], [58, -25, .95], [70, -31, 1.15], [92, -29, 1.05], [107, -36, 1.2]], far = Array.from({ length: 26 }, (_, i) => [i * L / 26 + rnd(-1.5, 1.5), rnd(-64, -50), rnd(.95, 1.5)]);
-    for (const k of [0, 1]) { const pick = (A) => A.filter((_, i) => i % 2 === k).map(([x, z, s]) => [x, 0, z, s, rnd(0, TAU)]), a = pick(near), b = pick(far); inst(tg[k], lm, a, g, { color: shade }); inst(thin[k], lm, b, g, { color: shade }); inst(tr, bark, [...a, ...b], g); }
+    for (const k of [0, 1]) { const pick = (A) => A.filter((_, i) => i % 2 === k).map(([x, z, s]) => [x, 0, z, s, rnd(0, TAU)]), a = pick(near), b = pick(far); inst(tg[k], lm, a, g, { color: shade }); inst(thinTree[k], lm, b, g, { color: shade }); inst(tr, bark, [...a, ...b], g); }
     const fan = canvas(256, 256, (q) => { q.clearRect(0, 0, 256, 256); q.translate(128, 246); for (let i = -11; i <= 11; i++) { q.save(); q.rotate(i * .125); q.fillStyle = `hsl(88 34% ${20 + (i & 1) * 8}%)`; q.beginPath(); q.moveTo(-3, 0); q.lineTo(-7, -150); q.lineTo(0, -228 + Math.abs(i) * 3); q.lineTo(7, -150); q.lineTo(3, 0); q.fill(); q.restore(); } });
     const fm = leafMat(tex(fan, { wrap: false })), pg = new THREE.PlaneGeometry(1.7, 1.7).translate(0, .95, 0), pt = lathe([[.26, 0], [.19, .8], [.16, 5], [.15, 11]], 10);
     const place = (geo, mat, spots, build) => { const M = [], base = new THREE.Object3D(), o = new THREE.Object3D(); base.add(o); for (const [x, z, h] of spots) { base.position.set(x, 0, z); base.scale.setScalar(h); build(o, () => { base.updateMatrixWorld(true); M.push(o.matrixWorld.clone()); }); } const im = new THREE.InstancedMesh(geo, mat, M.length); M.forEach((m, i) => im.setMatrixAt(i, m)); g.add(im); };
@@ -70,7 +72,7 @@ export function buildVillage(lite) {
     const lf = bananaLeaf(), st = new THREE.MeshStandardMaterial({ color: '#7e8d48', roughness: .8 }), sg = lathe([[.13, 0], [.11, 1.1], [.07, 2.2]], 10);
     place(sg, st, clump, one); place(lf.g, lf.m, clump, (o, put) => { o.rotation.order = 'YXZ'; for (let i = 0; i < 8; i++) { o.position.set(0, 2, 0); o.rotation.set(rnd(-.1, .5), i * 2.4, 0); o.scale.setScalar(rnd(.95, 1.35)); put(); } });
     // low scrub under the grove, so the trees do not stand on bare trunks
-    inst(thin[1], lm, Array.from({ length: 34 }, (_, i) => { const s = rnd(.32, .55); return [i * L / 34 + rnd(-1, 1), -1.5 * s * 1.4, rnd(-46, -38), s * 1.5, rnd(0, TAU), s]; }), g, { color: shade });
+    inst(thinTree[1], lm, Array.from({ length: 34 }, (_, i) => { const s = rnd(.32, .55); return [i * L / 34 + rnd(-1, 1), -1.5 * s * 1.4, rnd(-46, -38), s * 1.5, rnd(0, TAU), s]; }), g, { color: shade });
   });
 
   /* ---------- poles, wires and the festival lights ---------- */
@@ -106,6 +108,7 @@ export function buildVillage(lite) {
 
   return {
     root, gate, lamp, dU,
+    setLeaf(k) { root.traverse((o) => { if (o.userData.full) o.count = Math.ceil(o.userData.full * k); }); for (const g of [...tg, ...thinTree]) g.setDrawRange(0, Math.ceil(g.index.count / 6 * (.4 + .6 * k)) * 6); },
     update(dist, speed, t, dt, night, vx) {
       sway.value = t; for (const [g, L, n] of layers) g.position.x = -((dist % L) + L) % L - L * (n === 4 ? 1.5 : 1.2);
       rt.offset.x = rn.offset.x = dist / ROAD % 1; ft.offset.x = dist / 4 % 1; bulb.color.setScalar(.8 + night * 2.3);

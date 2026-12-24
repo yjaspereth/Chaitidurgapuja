@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { createGlow } from './glow.js';
 import { mergeStill } from './merge.js';
-import { loadParts, buildMaiya } from './murti.js';
+import { loadParts, buildMaiya, lightFlowers } from './murti.js';
 import { buildTractor } from './tractor.js';
 import { buildVillage } from './village.js';
 import { buildPeople, buildFlowers, CROWD } from './people.js';
 import { createFireworks } from './fireworks.js';
+import { LEVELS, readDevice, guessLevel, fitLevel } from './device.js';
 
 const mix = THREE.MathUtils.lerp, sst = THREE.MathUtils.smoothstep;
 /* camera for each part of the journey: position, target, picture shift (x: share of width, y: share of height) */
@@ -28,6 +29,8 @@ export async function createScene(canvas, still) {
   const small = Math.min(innerWidth, innerHeight) < 700;
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.02; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  // ?level=0…4 shows one level on any device
+  const device = readDevice(r.getContext(), small), fixed = /[?&]level=([0-4])/.exec(location.search)?.[1]; let level = fixed ? +fixed : guessLevel(device), Q = LEVELS[level];
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 600); scene.fog = new THREE.Fog('#f0b98a', 24, 150);
   r.info.autoReset = false; r.shadowMap.autoUpdate = false; const SUN = new THREE.Vector3(-.66, .46, .66).normalize();
 
@@ -55,30 +58,36 @@ export async function createScene(canvas, still) {
   const pm = new THREE.PMREMGenerator(r), envS = new THREE.Scene(), eg = new THREE.Mesh(new THREE.CircleGeometry(300, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#6d4e2e' })); eg.position.y = -2; envS.add(new THREE.Mesh(sky.geometry, skyM), eg);
   const envAt = (n) => { U.n.value = n; eg.material.color.set(n ? '#1a1012' : '#6d4e2e'); return pm.fromScene(envS, .02, .1, 500).texture; }; const envDay = envAt(0), envNight = envAt(.55); scene.environment = envDay;
 
-  const key = new THREE.DirectionalLight('#ffc078', 4.4); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -9, right: 9, top: 8, bottom: -5, near: 1, far: 50 }); key.shadow.bias = -.0005; key.shadow.normalBias = .02; key.shadow.radius = 3; scene.add(key, key.target);
+  const key = new THREE.DirectionalLight('#ffc078', 4.4); key.castShadow = true; key.shadow.mapSize.setScalar(Q.sh); Object.assign(key.shadow.camera, { left: -9, right: 9, top: 8, bottom: -5, near: 1, far: 50 }); key.shadow.bias = -.0005; key.shadow.normalBias = .02; key.shadow.radius = 3; scene.add(key, key.target);
   const hemi = new THREE.HemisphereLight('#c7c4e6', '#8c5f38', .55); scene.add(hemi);
   const lamp1 = new THREE.PointLight('#ffc37a', 0, 9, 1.7), lamp2 = new THREE.PointLight('#ff9a50', 0, 8, 1.7), head = new THREE.SpotLight('#ffedc4', 0, 34, .46, .6, 1.3);
 
   const P = await loadParts(); await document.fonts?.load('700 40px "Tiro Devanagari Hindi"', 'जय').catch(() => {});
-  const veh = buildTractor(P), v = buildVillage(small); scene.add(veh.root, v.root);
+  const veh = buildTractor(P), v = buildVillage(small || level < 2); scene.add(veh.root, v.root);
   const maiya = buildMaiya(P); maiya.position.set(-2.45, 1.70, -.05); maiya.scale.setScalar(1.27); maiya.rotation.y = .10; veh.bed.add(maiya);
   // parts that never move against each other are joined, which cuts hundreds of draw calls
   for (const [w] of veh.wheels) mergeStill(w.userData.spin); mergeStill(veh.body, veh.moving); mergeStill(veh.bed, veh.moving); mergeStill(veh.trolley, [veh.bed, ...veh.wheels.map((w) => w[0])]); mergeStill(v.gate);
   lamp1.position.set(-2.1, 3.0, 3.1); lamp2.position.set(-3.6, 1.7, 1.9); veh.bed.add(lamp1, lamp2); head.position.set(3.95, 1.3, 0); head.target.position.set(14, .1, 0); veh.body.add(head, head.target);
 
   /* petals blown off the garlands */
-  const pn = small ? 26 : 44, pg = new THREE.CircleGeometry(.032, 7).scale(1, .6, 1), pet = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 }), pn), po = new THREE.Object3D(), ps = Array.from({ length: pn }, () => [Math.random(), Math.random(), Math.random(), Math.random() * 9]), pc = new THREE.Color(); for (let i = 0; i < pn; i++) pet.setColorAt(i, pc.set(['#ff8a00', '#ffb400', '#d5122a', '#ffe9d0'][i % 4])); pet.frustumCulled = false; scene.add(pet);
+  const pn = LEVELS.at(-1).petals, pg = new THREE.CircleGeometry(.032, 7).scale(1, .6, 1), pet = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 }), pn), po = new THREE.Object3D(), ps = Array.from({ length: pn }, () => [Math.random(), Math.random(), Math.random(), Math.random() * 9]), pc = new THREE.Color(); for (let i = 0; i < pn; i++) pet.setColorAt(i, pc.set(['#ff8a00', '#ffb400', '#d5122a', '#ffe9d0'][i % 4])); pet.frustumCulled = false; scene.add(pet);
 
   const fw = createFireworks(small); scene.add(fw.root); const glare = new THREE.HemisphereLight('#fff', '#000', 0); scene.add(glare);
 
-  let W, H, tall, q = 1, tick = 0; const glow = createGlow(r);
+  let W, H, tall, tick = 0; const glow = createGlow(r);
   function resize() {
-    // at most about 1.5 megapixels
-    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .85; const pr = Math.min(devicePixelRatio, small ? 1.5 : 1.35, Math.sqrt(1.55e6 / (W * H))) * q; r.setPixelRatio(pr); r.setSize(W, H, false);
+    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .85; const pr = Math.min(devicePixelRatio, Q.pr, Math.sqrt(Q.px * 1e6 / (W * H))); r.setPixelRatio(pr); r.setSize(W, H, false);
     glow.setSize(W * pr, H * pr); fw.setSize(W * pr, H * pr);
     cam.aspect = W / H; v.dU.k.value = H * pr / (2 * Math.tan(15 * Math.PI / 180));
   }
-  resize(); veh.wave(.4);
+  function setLevel(n) {
+    level = n; Q = LEVELS[n]; glow.setSamples(Q.aa); v.setLeaf(Q.leaf); fw.setShells(Q.shells); pet.count = Q.petals; lightFlowers(scene, n === 0);
+    if (key.shadow.mapSize.x !== Q.sh) { key.shadow.mapSize.setScalar(Q.sh); key.shadow.map?.dispose(); key.shadow.map = null; tick = 0; }
+    resize();
+  }
+  // weak chips do without the lacquer and velvet shine, which costs them the most per pixel
+  let plain = false; const simplify = (part = scene) => { plain = true; part.traverse((o) => { const m = o.material; if (m?.isMeshPhysicalMaterial) { m.clearcoat = 0; m.sheen = 0; m.needsUpdate = true; } }); };
+  setLevel(level); if (level < 2) simplify(); veh.wave(.4);
   const mouse = [0, 0, 0, 0]; if (!still) addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse[2] = e.clientX / innerWidth - .5; mouse[3] = e.clientY / innerHeight - .5; } });
 
   let time = 0, dist = 40, intro = still ? 1 : 0, lastGate = null, vx = 0;
@@ -99,11 +108,11 @@ export async function createScene(canvas, still) {
     U.n.value = night; U.t.value = time; const f = scene.fog; f.color.copy(dayFog).lerp(duskFog, sst(night, 0, .55)).lerp(nightFog, sst(night, .5, 1)); f.near = mix(34, 16, night); f.far = mix(270, 110, night);
     const nk = night > .5; if ((scene.environment === envNight) !== nk) scene.environment = nk ? envNight : envDay; scene.environmentIntensity = nk ? mix(1.0, .42, (night - .5) * 2) : mix(.95, .55, night * 2);
     key.intensity = mix(7.2, .28, sst(night, 0, .75)); key.color.set('#ffb566').lerp(pc.set('#8fa4ff'), sst(night, .45, .9)); key.position.copy(SUN).multiplyScalar(24).add(A.set(x - .3, 1.5, 0)); key.target.position.set(x - .3, 1.5, 0); hemi.intensity = mix(1.0, .1, night);
-    lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so refresh it every other frame
-    r.shadowMap.needsUpdate = tick++ % 2 === 0;
+    lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so weaker devices refresh it less often
+    r.shadowMap.needsUpdate = tick++ % Q.every === 0;
 
     const face = sst(p, .3, .7) * (1 - sst(p, 1.3, 1.7)); // close to Maiya the petals fall low, clear of her face
-    for (let i = 0; i < pn; i++) { const q = ps[i]; q[0] += dt * (.10 + q[3] * .008); if (q[0] > 1) q[0] = 0; const u = q[0]; po.position.set(x - 2.2 + (q[1] - .5) * 2.6 - u * 6 * (.5 + q[2]), Math.max(.02, 3.4 * (1 - u * 1.05) * (.6 + q[1] * .5) + Math.sin(time * 2 + q[3]) * .08) * (1 - .45 * face), (q[2] - .35) * 3.2 + Math.sin(time + q[3]) * .2); po.rotation.set(time * 3 + q[3], time * 2 + q[3], 0); po.updateMatrix(); pet.setMatrixAt(i, po.matrix); } pet.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < Q.petals; i++) { const q = ps[i]; q[0] += dt * (.10 + q[3] * .008); if (q[0] > 1) q[0] = 0; const u = q[0]; po.position.set(x - 2.2 + (q[1] - .5) * 2.6 - u * 6 * (.5 + q[2]), Math.max(.02, 3.4 * (1 - u * 1.05) * (.6 + q[1] * .5) + Math.sin(time * 2 + q[3]) * .08) * (1 - .45 * face), (q[2] - .35) * 3.2 + Math.sin(time + q[3]) * .2); po.rotation.set(time * 3 + q[3], time * 2 + q[3], 0); po.updateMatrix(); pet.setMatrixAt(i, po.matrix); } pet.instanceMatrix.needsUpdate = true;
 
     const S = tall ? TALL : WIDE, i = Math.min(2, Math.floor(p)), t = p - i, a = S[i], b = S[i + 1]; mouse[0] += (mouse[2] - mouse[0]) * Math.min(1, dt * 3); mouse[1] += (mouse[3] - mouse[1]) * Math.min(1, dt * 3);
     A.fromArray(a.p).lerp(B.fromArray(b.p), t); const arc = Math.sin(Math.PI * t); A.z += arc * (i ? 1.6 : 0); A.y += arc * .3; const follow = p < .5 ? 0 : x; cam.position.set(A.x + follow * .8 + mouse[0] * .9, Math.max(.7, A.y - mouse[1] * .5), A.z); A.fromArray(a.t).lerp(B.fromArray(b.t), t); A.x += follow * .8 - (tall && i === 2 ? arc * 2.6 : 0); cam.lookAt(A);
@@ -114,10 +123,14 @@ export async function createScene(canvas, still) {
   }
   // the villagers come in after the first picture is up, a person at a time, and are drawn once before anyone scrolls to them
   const welcome = async () => {
-    const list = small ? CROWD.filter((d) => !d.extra) : CROWD, G = await loadParts('gaon.bin'), c = await buildPeople(G, list, () => new Promise((ok) => setTimeout(ok, 12)));
-    flowers = buildFlowers(list, small ? 150 : 340); c.root.add(flowers.mesh); crowd = c; scene.add(c.root); const keep = [time, dist, intro, lastP]; render(3, 0); lastGate = null; [time, dist, intro] = keep; render(keep[3], 0);
+    const list = small || level < 2 ? CROWD.filter((d) => !d.extra) : CROWD, G = await loadParts('gaon.bin'), c = await buildPeople(G, list, () => new Promise((ok) => setTimeout(ok, 12)));
+    flowers = buildFlowers(list, small || level < 2 ? 150 : 340); c.root.add(flowers.mesh); crowd = c; if (plain) simplify(c.root); scene.add(c.root); const keep = [time, dist, intro, lastP]; render(3, 0); lastGate = null; [time, dist, intro] = keep; render(keep[3], 0);
   };
   // draw every stage once while loading, so nothing has to compile during the scroll
-  { const keep = [time, dist, intro]; for (const p of [3, 1.8, 0]) render(p, 0); lastGate = null; [time, dist, intro] = keep; }
-  return { render, resize, welcome, setQuality(n) { q = n; resize(); }, parts: { scene, veh, v, maiya, r, key }, info: r.info, get q() { return q; }, skip() { intro = 1; } };
+  const warm = () => { const keep = [time, dist, intro]; for (const p of [3, 1.8, 0]) { tick = 0; render(p, 0); } lastGate = null; [time, dist, intro] = keep; };
+  warm();
+  // time a few real pictures on this very device, and choose its level from that; reading one pixel back makes the chip finish
+  const one = new Uint8Array(4), gl = r.getContext(), shoot = (n) => { const at = performance.now(); for (let i = 0; i < n; i++) render(0, 0); r.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); return (performance.now() - at) / n; };
+  if (!fixed) { shoot(1); const ms = Math.min(shoot(4), shoot(4)), fit = device.save ? Math.min(1, fitLevel(ms, level)) : fitLevel(ms, level); device.ms = ms; device.guess = level; if (fit !== level) { setLevel(fit); if (fit < 2 && !plain) { simplify(); warm(); } else render(0, 0); } lastGate = null; }
+  return { render, resize, welcome, setLevel, device, fixed: !!fixed, get level() { return level; }, parts: { scene, veh, v, maiya, r, key }, info: r.info, skip() { intro = 1; } };
 }

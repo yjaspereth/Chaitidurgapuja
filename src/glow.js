@@ -16,6 +16,7 @@ export function createGlow(r) {
   const draw = (mat, src, to) => { mat.uniforms.m.value = src.texture; mat.uniforms.px.value.set(1 / src.width, 1 / src.height); quad.material = mat; r.setRenderTarget(to); r.render(s, c); };
   return {
     setSize(w, h) { w = Math.round(w); h = Math.round(h); main.setSize(w, h); lv.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 2)), Math.max(1, h >> (i + 2)))); },
+    setSamples(n) { if (main.samples !== n) { main.samples = n; main.dispose(); } },
     render(scene, cam, k) {
       r.autoClear = true; r.setRenderTarget(main); r.render(scene, cam);
       draw(bright, main, lv[0]); draw(down, lv[0], lv[1]); draw(down, lv[1], lv[2]);
