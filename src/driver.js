@@ -4,7 +4,7 @@ import { garlands } from './murti.js';
 import { mergeStill } from './merge.js';
 import { AT, SIZE, TILT, R, C, N, NECK, HEAD, L1, ARM, elbow } from './driver-pose.js';
 
-/* The man at the wheel. His body comes from public/murti.bin (tools/driver.mjs) as one skinned mesh; the hands turn with the
+/* The man at the wheel. His body comes from public/driver.bin (tools/driver.mjs) as one skinned mesh; the hands turn with the
    steering wheel and the elbows follow, so his grip never slips. */
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sst = THREE.MathUtils.smoothstep, clamp = THREE.MathUtils.clamp, arr = (a) => V(...a);
 const SKIN = '#ab7049', X0 = -.096, X1 = .096, Y0 = 1.40, Y1 = 1.688, FW = 448, FH = 672;

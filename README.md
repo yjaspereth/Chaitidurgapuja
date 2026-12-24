@@ -26,8 +26,9 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 | आरंभ का पर्दा, घंटी एवं गेंदे की लड़ियाँ | `tools/curtain.html` (चित्र `public/parda/` में) |
 | हर उपकरण की क्षमता के अनुसार गुणवत्ता (स्तर 0 से 4) | `src/device.js`; जाँच के लिए पते में `?level=0` जोड़ें |
 | सड़क, गेहूँ, पेड़, गेट | `src/village.js` |
-| मैया की सजावट, चेहरा, शेर | `src/murti.js` |
-| मूर्ति का आकार | `tools/bake.mjs`, फिर `node tools/bake.mjs` |
+| माँ दुर्गा एवं महिषासुर की मूर्ति (असली चित्र से), रथ का पहिया | `src/maa.js` (चित्र `public/maa/` में) |
+| मूर्ति के चित्र काटना और उभार देना | `tools/maa/` (विधि `tools/maa/lib.py` के आरंभ में) |
+| सिंहासन, कमल, पीछे का मंडल एवं फूलों की दीवार | `src/murti.js` |
 | गाँव के लोगों का आकार | `tools/bake-people.mjs`, फिर `node tools/bake-people.mjs` |
 | कौन कहाँ खड़ा है, कपड़ों के रंग, ढोल, थाली | `src/people.js` में `CROWD` |
 | पृष्ठभूमि का भजन | `public/bhajan.mp3`; दूर और द्वार पर ध्वनि का स्तर `src/song.js` में `SONG` |

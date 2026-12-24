@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createGlow } from './glow.js';
 import { mergeStill } from './merge.js';
 import { loadParts, buildMaiya, lightFlowers } from './murti.js';
+import { loadMaa } from './maa.js';
 import { buildTractor } from './tractor.js';
 import { buildVillage } from './village.js';
 import { buildPeople, buildFlowers, CROWD } from './people.js';
@@ -13,15 +14,15 @@ const mix = THREE.MathUtils.lerp, sst = THREE.MathUtils.smoothstep;
 const WIDE = [
   { p: [.9, 1.9, 17.6], t: [-.1, 2.35, 0], f: 30, s: [0, -.05] },
   { p: [-1.5, 3.1, 5.3], t: [-2.35, 2.72, 0], f: 34, s: [-.17, .05] },
-  { p: [9.2, 1.45, 6.6], t: [-.4, 2.0, 0], f: 34, s: [-.15, .02] },
-  { p: [-6.9, 2.2, 9.9], t: [2.75, 2.6, -.4], f: 44, s: [.02, -.03] },
+  { p: [7.6, 1.6, 10.8], t: [-.35, 2.15, 0], f: 34, s: [-.15, .02] },
+  { p: [-5.7, 2.2, 10.6], t: [2.75, 2.6, -.4], f: 44, s: [.02, -.03] },
 ];
 /* the part of the picture where fireworks open: left, right, bottom, top (-1 to 1) */
 const SKY_WIDE = [[-.9, .9, .40, .64], [-.9, .9, .5, .7], [-.35, .92, .42, .68], [-.75, .62, .12, .62]], SKY_TALL = [[-.8, .8, .3, .7], [-.8, .8, .4, .75], [-.8, .8, .35, .75], [-.8, .8, .4, .75]];
 const TALL = [
   { p: [.3, 2.5, 19.5], t: [-.35, 2.2, 0], f: 49, s: [0, .02] },
-  { p: [-1.7, 3.1, 7.6], t: [-2.35, 2.55, 0], f: 42, s: [0, -.02] },
-  { p: [10.5, 1.8, 7.6], t: [-.2, 2.0, 0], f: 46, s: [0, .05] },
+  { p: [-1.95, 3.1, 8.3], t: [-2.55, 2.55, 0], f: 44, s: [0, -.02] },
+  { p: [8.6, 1.9, 9.8], t: [-.4, 2.05, 0], f: 46, s: [0, .05] },
   { p: [-12.2, 3.3, 10], t: [2.2, 2.9, 1], f: 62, s: [0, .03] },
 ];
 
@@ -71,12 +72,12 @@ export async function createScene(canvas, still) {
   const hemi = new THREE.HemisphereLight('#c7c4e6', '#8c5f38', .55); scene.add(hemi);
   const lamp1 = new THREE.PointLight('#ffc37a', 0, 9, 1.7), lamp2 = new THREE.PointLight('#ff9a50', 0, 8, 1.7), head = new THREE.SpotLight('#ffedc4', 0, 34, .46, .6, 1.3);
 
-  const P = await loadParts(); await document.fonts?.load('700 40px "Tiro Devanagari Hindi"', 'जय').catch(() => {});
+  const [P, photo] = await Promise.all([loadParts(), loadMaa()]); await document.fonts?.load('700 40px "Tiro Devanagari Hindi"', 'जय').catch(() => {});
   const veh = buildTractor(P), v = buildVillage(small || level < 2); scene.add(veh.root, v.root);
-  const maiya = buildMaiya(P); maiya.position.set(-2.45, 1.70, -.05); maiya.scale.setScalar(1.27); maiya.rotation.y = .10; veh.bed.add(maiya);
+  const maiya = buildMaiya(photo); maiya.position.set(-2.88, 1.70, -.05); maiya.scale.setScalar(1.27); maiya.rotation.y = .10; veh.bed.add(maiya);
   // parts that never move against each other are joined, which cuts hundreds of draw calls
   for (const [w] of veh.wheels) mergeStill(w.userData.spin); mergeStill(veh.body, veh.moving); mergeStill(veh.bed, veh.moving); mergeStill(veh.trolley, [veh.bed, ...veh.wheels.map((w) => w[0])]); mergeStill(v.gate);
-  lamp1.position.set(-2.1, 3.0, 3.1); lamp2.position.set(-3.6, 1.7, 1.9); veh.bed.add(lamp1, lamp2); head.position.set(3.95, 1.3, 0); head.target.position.set(14, .1, 0); veh.body.add(head, head.target);
+  lamp1.position.set(-2.3, 3.35, 4.3); lamp2.position.set(-3.3, 3.0, 3.4); veh.bed.add(lamp1, lamp2); head.position.set(3.95, 1.3, 0); head.target.position.set(14, .1, 0); veh.body.add(head, head.target);
 
   /* petals blown off the garlands */
   const pn = LEVELS.at(-1).petals, pg = new THREE.CircleGeometry(.032, 7).scale(1, .6, 1), pet = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 }), pn), po = new THREE.Object3D(), ps = Array.from({ length: pn }, () => [Math.random(), Math.random(), Math.random(), Math.random() * 9]), pc = new THREE.Color(); for (let i = 0; i < pn; i++) pet.setColorAt(i, pc.set(['#ff8a00', '#ffb400', '#d5122a', '#ffe9d0'][i % 4])); pet.frustumCulled = false; scene.add(pet);
@@ -119,7 +120,7 @@ export async function createScene(canvas, still) {
     U.n.value = night; U.t.value = time; const f = scene.fog; f.color.copy(dayFog).lerp(duskFog, sst(night, 0, .55)).lerp(nightFog, sst(night, .5, 1)); f.near = mix(34, 16, night); f.far = mix(270, 110, night);
     const dark = Math.min(1, Math.max(0, (night - .42) / .58)); mixEnv(dark ** .7); scene.environmentIntensity = mix(.614, .42, dark);
     key.intensity = mix(7.2, .28, sst(night, 0, .75)); key.color.set('#ffb566').lerp(pc.set('#8fa4ff'), sst(night, .45, .9)); key.position.copy(SUN).multiplyScalar(24).add(A.set(x - .3, 1.5, 0)); key.target.position.set(x - .3, 1.5, 0); hemi.intensity = mix(1.0, .1, night);
-    lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so weaker devices refresh it less often
+    lamp1.intensity = night * 14; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so weaker devices refresh it less often
     r.shadowMap.needsUpdate = tick++ % Q.every === 0;
 
     const face = sst(p, .3, .7) * (1 - sst(p, 1.3, 1.7)); // close to Maiya the petals fall low, clear of her face

@@ -3,3 +3,5 @@ dist
 .DS_Store
 .claude
 .env*
+tools/maa/photos
+__pycache__
