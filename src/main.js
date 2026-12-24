@@ -5,24 +5,17 @@ const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 const both = (hi, en) => `<span lang="hi">${hi}</span><span lang="en">${en}</span>`;
 
-/* ---------- content: edit the dates here once the committee announces them ---------- */
+/* ---------- content. Tithis and times: Drik Panchang for April 2027 (sources in the footer) ---------- */
 const START = '2027-04-07'; // Kalash Sthapana
 const LAST = '2027-04-16';
-const days = [
-  ['2027-04-06', 'कलश शोभायात्रा', 'Kalash procession', 'प्रातः शोभायात्रा, सायं भजन-कीर्तन', 'Procession in the morning, bhajan-kirtan in the evening'],
-  ['2027-04-07', 'कलश स्थापना', 'Kalash Sthapana', 'नवरात्र का प्रथम दिवस', 'First day of Navratri'],
-  ['2027-04-12', 'बेलन्योति', 'Belnyoti', 'बिल्व वृक्ष को निमंत्रण', 'Invitation to the bel tree'],
-  ['2027-04-13', 'महासप्तमी', 'Maha Saptami', 'रात्रि में निशा पूजा एवं प्रतियोगिता', 'Nisha Puja and a competition at night'],
-  ['2027-04-14', 'महाष्टमी', 'Maha Ashtami', 'रात्रि में सांस्कृतिक कार्यक्रम', 'Cultural programme at night'],
-  ['2027-04-15', 'महानवमी', 'Maha Navami', 'हवन, कुमारी-बटुक भोजन, रात्रि में सांस्कृतिक कार्यक्रम', 'Havan, Kumari-Batuk Bhojan, cultural programme at night'],
-  ['2027-04-16', 'विजयादशमी', 'Vijayadashami', 'देवी प्रतिमा का विसर्जन', 'Immersion of the goddess'],
-];
-const videos = [
-  ['1rIQ9C3xDG4', 'चैती दुर्गा पूजा स्थान, सरिसब', 'Chaiti Durga Puja Sthan, Sarisab'],
-  ['lkUxfE-eXX4', 'माँ बेल्ही भगवती की आरती, 2024', 'Aarti of Maa Belhi Bhagwati, 2024'],
-  ['z_FMq8404i4', 'माँ भगवती की प्रतिमा का विसर्जन', 'Visarjan of Mata Rani'],
-  ['gz00Tf0XuhA', 'प्रतिमा निर्माण हेतु मृत्तिका पूजन', 'Worship of the clay for the image'],
-  ['cEtWYJacMfo', 'चैती दुर्गा पूजा, 2020', 'Chaiti Durga Puja, 2020'],
+const days = [ // date, tithi, name, what happens
+  ['2027-04-06', 'अमावस्या', 'Amavasya', 'कलश शोभायात्रा', 'Kalash procession', 'प्रातः शोभायात्रा, सायं भजन-कीर्तन', 'Procession in the morning, bhajan-kirtan in the evening'],
+  ['2027-04-07', 'शुक्ल प्रतिपदा', 'Shukla Pratipada', 'कलश स्थापना', 'Kalash Sthapana', 'मुहूर्त प्रातः 5:32 से 7:26 तक (दरभंगा)', 'Muhurat 5:32 to 7:26 am (Darbhanga)'],
+  ['2027-04-12', 'षष्ठी, सायं 7:34 तक', 'Shashthi, until 7:34 pm', 'बेलन्योति', 'Belnyoti', 'बिल्व वृक्ष को निमंत्रण', 'Invitation to the bel tree'],
+  ['2027-04-13', 'सप्तमी, सायं 5:28 तक', 'Saptami, until 5:28 pm', 'महासप्तमी', 'Maha Saptami', 'रात्रि में निशा पूजा एवं प्रतियोगिता', 'Nisha Puja and a competition at night'],
+  ['2027-04-14', 'अष्टमी, अपराह्न 3:23 तक', 'Ashtami, until 3:23 pm', 'महाष्टमी', 'Maha Ashtami', 'रात्रि में सांस्कृतिक कार्यक्रम', 'Cultural programme at night'],
+  ['2027-04-15', 'नवमी, अपराह्न 1:20 तक', 'Navami, until 1:20 pm', 'महानवमी', 'Maha Navami', 'हवन, कुमारी-बटुक भोजन, रात्रि में सांस्कृतिक कार्यक्रम', 'Havan, Kumari-Batuk Bhojan, cultural programme at night'],
+  ['2027-04-16', 'दशमी, पूर्वाह्न 11:21 तक', 'Dashami, until 11:21 am', 'विजयादशमी', 'Vijayadashami', 'देवी प्रतिमा का विसर्जन', 'Immersion of the goddess'],
 ];
 
 /* ---------- language ---------- */
@@ -37,10 +30,23 @@ $('#lang').onclick = () => setLang(root.dataset.lang === 'hi' ? 'en' : 'hi');
 /* ---------- programme ---------- */
 const local = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = (d, l, o) => new Intl.DateTimeFormat(l, o).format(d);
-$('#days').innerHTML = days.map(([iso, h, e, hd, ed]) => {
+$('#days').innerHTML = days.map(([iso, th, te, h, e, hd, ed]) => {
   const d = local(iso), w = { weekday: 'long' };
-  return `<li><time datetime="${iso}">${d.getDate()}<i>${both(`अप्रैल, ${fmt(d, 'hi-IN', w)}`, `April, ${fmt(d, 'en-GB', w)}`)}</i></time><strong>${both(h, e)}</strong><span>${both(hd, ed)}</span></li>`;
+  return `<li><time datetime="${iso}"><b>${d.getDate()}</b><span>${both(`अप्रैल, ${fmt(d, 'hi-IN', w)}`, `April, ${fmt(d, 'en-GB', w)}`)}</span></time><div><h3>${both(h, e)}</h3><p>${both(hd, ed)}</p></div><p class="tithi">${both(th, te)}</p></li>`;
 }).join('');
+
+/* ---------- header: menu on small screens, and the section being read ---------- */
+const bar = $('#bar'), menu = $('#menu'), links = [...document.querySelectorAll('#nav a')], parts = links.map((a) => $(a.getAttribute('href')));
+const setMenu = (on) => { bar.classList.toggle('menu', on); menu.setAttribute('aria-expanded', on); };
+menu.onclick = () => setMenu(!bar.classList.contains('menu'));
+$('#nav').onclick = (ev) => { if (ev.target.closest('a')) setMenu(false); };
+addEventListener('click', (ev) => { if (!bar.contains(ev.target)) setMenu(false); });
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && bar.classList.contains('menu')) { setMenu(false); menu.focus(); } });
+function here() {
+  const end = scrollY + innerHeight > document.documentElement.scrollHeight - 80, k = end ? parts.length - 1 : parts.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
+  links.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+}
+addEventListener('scroll', here, { passive: true }); here();
 
 /* ---------- countdown, in Indian time ---------- */
 const target = new Date(`${START}T00:00:00+05:30`), end = new Date(`${LAST}T23:59:59+05:30`);
@@ -60,10 +66,8 @@ function tick() {
 tick();
 
 /* ---------- videos (YouTube loads only after a click) ---------- */
-$('#vids').innerHTML = videos.map(([id, h, e]) =>
-  `<div class="vid"><button type="button" data-id="${id}" aria-label="${h} / ${e}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"></button><p>${both(h, e)}</p></div>`).join('');
-$('#vids').onclick = (ev) => {
-  const b = ev.target.closest('button'); if (!b) return;
+$('#story').onclick = (ev) => {
+  const b = ev.target.closest('button[data-id]'); if (!b) return;
   const f = document.createElement('iframe');
   f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1`;
   f.allow = 'autoplay; encrypted-media; fullscreen'; f.allowFullscreen = true;
@@ -118,8 +122,8 @@ function frame(t) {
   if (t - last < 1000 / cap - 5) return;
   const gap = t - last;
   const real = Math.min(1, Math.max(0, (t - last) / 1000)); last = t;
-  const past = scrollY > top + span + innerHeight * 0.85;
-  root.classList.toggle('past', past); if (scrollY > top + span + innerHeight) return;
+  root.classList.toggle('past', scrollY > top + span + innerHeight * 0.5); // the marigolds belong to the gate, not to the page below
+  if (scrollY > top + span + innerHeight) return;
   const goal = place(); pos = pos === null || still ? goal : pos + (goal - pos) * (1 - Math.exp(-real * 4.5));
   const k = Math.abs(goal - Math.round(goal)) < 0.3 ? Math.round(goal) : -1;
   if (k !== shown) { shown = k; says.forEach((s, i) => s.classList.toggle('on', i === k)); }

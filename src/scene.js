@@ -5,18 +5,21 @@ import { loadParts, buildMaiya } from './murti.js';
 import { buildTractor } from './tractor.js';
 import { buildVillage } from './village.js';
 import { buildPeople, buildFlowers, CROWD } from './people.js';
+import { createFireworks } from './fireworks.js';
 
 const mix = THREE.MathUtils.lerp, sst = THREE.MathUtils.smoothstep;
 /* camera for each part of the journey: position, target, picture shift (x: share of width, y: share of height) */
 const WIDE = [
-  { p: [.9, 1.9, 15.6], t: [-.1, 2.35, 0], f: 30, s: [0, .0] },
+  { p: [.9, 1.9, 17.6], t: [-.1, 2.35, 0], f: 30, s: [0, -.05] },
   { p: [-1.5, 3.1, 5.3], t: [-2.35, 2.72, 0], f: 34, s: [-.17, .05] },
   { p: [9.2, 1.45, 6.6], t: [-.4, 2.0, 0], f: 34, s: [-.15, .02] },
-  { p: [-6.9, 2.2, 9.9], t: [2.75, 2.6, -.4], f: 40, s: [.02, .035] },
+  { p: [-6.9, 2.2, 9.9], t: [2.75, 2.6, -.4], f: 44, s: [.02, -.03] },
 ];
+/* the part of the picture where fireworks open: left, right, bottom, top (-1 to 1) */
+const SKY_WIDE = [[-.9, .9, .40, .64], [-.9, .9, .5, .7], [-.35, .92, .42, .68], [-.75, .62, .12, .62]], SKY_TALL = [[-.8, .8, .3, .7], [-.8, .8, .4, .75], [-.8, .8, .35, .75], [-.8, .8, .4, .75]];
 const TALL = [
   { p: [.3, 2.5, 19.5], t: [-.35, 2.2, 0], f: 49, s: [0, .02] },
-  { p: [-1.7, 3.1, 7.6], t: [-2.35, 2.55, 0], f: 42, s: [0, .02] },
+  { p: [-1.7, 3.1, 7.6], t: [-2.35, 2.55, 0], f: 42, s: [0, -.02] },
   { p: [10.5, 1.8, 7.6], t: [-.2, 2.0, 0], f: 46, s: [0, .05] },
   { p: [-12.2, 3.3, 10], t: [2.2, 2.9, 1], f: 62, s: [0, .03] },
 ];
@@ -66,14 +69,16 @@ export async function createScene(canvas, still) {
   /* petals blown off the garlands */
   const pn = small ? 26 : 44, pg = new THREE.CircleGeometry(.032, 7).scale(1, .6, 1), pet = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 }), pn), po = new THREE.Object3D(), ps = Array.from({ length: pn }, () => [Math.random(), Math.random(), Math.random(), Math.random() * 9]), pc = new THREE.Color(); for (let i = 0; i < pn; i++) pet.setColorAt(i, pc.set(['#ff8a00', '#ffb400', '#d5122a', '#ffe9d0'][i % 4])); pet.frustumCulled = false; scene.add(pet);
 
+  const fw = createFireworks(small); scene.add(fw.root); const glare = new THREE.HemisphereLight('#fff', '#000', 0); scene.add(glare);
+
   let W, H, tall, q = 1, tick = 0; const glow = createGlow(r);
   function resize() {
     // at most about 1.5 megapixels
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .85; const pr = Math.min(devicePixelRatio, small ? 1.5 : 1.35, Math.sqrt(1.55e6 / (W * H))) * q; r.setPixelRatio(pr); r.setSize(W, H, false);
-    glow.setSize(W * pr, H * pr);
+    glow.setSize(W * pr, H * pr); fw.setSize(W * pr, H * pr);
     cam.aspect = W / H; v.dU.k.value = H * pr / (2 * Math.tan(15 * Math.PI / 180));
   }
-  resize();
+  resize(); veh.wave(.4);
   const mouse = [0, 0, 0, 0]; if (!still) addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse[2] = e.clientX / innerWidth - .5; mouse[3] = e.clientY / innerHeight - .5; } });
 
   let time = 0, dist = 40, intro = still ? 1 : 0, lastGate = null, vx = 0;
@@ -82,7 +87,7 @@ export async function createScene(canvas, still) {
   let crowd = null, flowers = null, lastP = 0;
   function render(p, dt) {
     lastP = p; time += dt; intro = Math.min(1, intro + dt / 6.5);
-    const night = sst(p, .9, 2.55), arrive = sst(p, 2.25, 3), e = 1 - (1 - intro) ** 3, x0 = mix(-(tall ? 11 : 15.5), 0, e), x = x0 + arrive * 1.2;
+    const night = mix(.42, 1, sst(p, .9, 2.55)), arrive = sst(p, 2.25, 3), e = 1 - (1 - intro) ** 3, x0 = mix(-(tall ? 11 : 15.5), 0, e), x = x0 + arrive * 1.2;
     const gx = mix(90, 10.4, arrive), v0 = 2.7 * (1 - arrive * .96), roll = lastGate === null ? 0 : lastGate - gx; lastGate = gx;
     const world = v0 * dt + roll; dist += world; const run = world + (x - vx); vx = x; veh.root.position.x = x;
     for (const [w, R] of veh.wheels) w.userData.spin.rotation.z -= run / R;
@@ -97,12 +102,14 @@ export async function createScene(canvas, still) {
     lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so refresh it every other frame
     r.shadowMap.needsUpdate = tick++ % 2 === 0;
 
-    for (let i = 0; i < pn; i++) { const q = ps[i]; q[0] += dt * (.10 + q[3] * .008); if (q[0] > 1) q[0] = 0; const u = q[0]; po.position.set(x - 2.2 + (q[1] - .5) * 2.6 - u * 6 * (.5 + q[2]), Math.max(.02, 3.4 * (1 - u * 1.05) * (.6 + q[1] * .5) + Math.sin(time * 2 + q[3]) * .08), (q[2] - .35) * 3.2 + Math.sin(time + q[3]) * .2); po.rotation.set(time * 3 + q[3], time * 2 + q[3], 0); po.updateMatrix(); pet.setMatrixAt(i, po.matrix); } pet.instanceMatrix.needsUpdate = true;
+    const face = sst(p, .3, .7) * (1 - sst(p, 1.3, 1.7)); // close to Maiya the petals fall low, clear of her face
+    for (let i = 0; i < pn; i++) { const q = ps[i]; q[0] += dt * (.10 + q[3] * .008); if (q[0] > 1) q[0] = 0; const u = q[0]; po.position.set(x - 2.2 + (q[1] - .5) * 2.6 - u * 6 * (.5 + q[2]), Math.max(.02, 3.4 * (1 - u * 1.05) * (.6 + q[1] * .5) + Math.sin(time * 2 + q[3]) * .08) * (1 - .45 * face), (q[2] - .35) * 3.2 + Math.sin(time + q[3]) * .2); po.rotation.set(time * 3 + q[3], time * 2 + q[3], 0); po.updateMatrix(); pet.setMatrixAt(i, po.matrix); } pet.instanceMatrix.needsUpdate = true;
 
     const S = tall ? TALL : WIDE, i = Math.min(2, Math.floor(p)), t = p - i, a = S[i], b = S[i + 1]; mouse[0] += (mouse[2] - mouse[0]) * Math.min(1, dt * 3); mouse[1] += (mouse[3] - mouse[1]) * Math.min(1, dt * 3);
     A.fromArray(a.p).lerp(B.fromArray(b.p), t); const arc = Math.sin(Math.PI * t); A.z += arc * (i ? 1.6 : 0); A.y += arc * .3; const follow = p < .5 ? 0 : x; cam.position.set(A.x + follow * .8 + mouse[0] * .9, Math.max(.7, A.y - mouse[1] * .5), A.z); A.fromArray(a.t).lerp(B.fromArray(b.t), t); A.x += follow * .8 - (tall && i === 2 ? arc * 2.6 : 0); cam.lookAt(A);
     // on taller-than-wide screens keep the whole procession in the width
     const f0 = i || !tall ? a.f : 2 * Math.atan(Math.tan(a.f * Math.PI / 360) * Math.min(1, .47 / cam.aspect)) * 180 / Math.PI; cam.fov = mix(f0, b.f, t); cam.setViewOffset(W, H, mix(a.s[0], b.s[0], t) * W, mix(a.s[1], b.s[1], t) * H, W, H); sky.position.copy(cam.position);
+    const K = tall ? SKY_TALL : SKY_WIDE, box = K[i].map((n, j) => mix(n, K[i + 1][j], t)), power = mix(.72, .85, night); if (still && fw.posed !== Math.round(p)) { fw.pose(cam, box); fw.posed = Math.round(p); } fw.update(still ? 0 : dt, cam, power, box); glare.color.copy(fw.flash).multiplyScalar(.5); glare.intensity = night * .8;
     glow.render(scene, cam, mix(.10, .42, night));
   }
   // the villagers come in after the first picture is up, a person at a time, and are drawn once before anyone scrolls to them

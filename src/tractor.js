@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { canvas, tex, noise, normalMap, noiseFill, rnd, TAU } from './tex.js';
 import { garlands, lathe, tube } from './murti.js';
+import { dressTractor, dressTrolley, dressWheel } from './decor.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* +x is forward. Wheels touch y = 0. */
@@ -58,6 +59,7 @@ export function buildTractor(P) {
     add(lathe([[rim, -h * .7], [rim * .96, -h * .5], [rim * .93, h * .1], [rim * .96, h * .55], [rim, h * .72], [rim * 1.03, h * .74]], 48).rotateX(Math.PI / 2), cream, null, spin).material.side = THREE.DoubleSide;
     add(new THREE.CylinderGeometry(rim * .95, rim * .72, .06, 40).rotateX(s * Math.PI / 2), cream, [0, 0, s * h * .12], spin); add(new THREE.CylinderGeometry(rim * .32, rim * .36, W * .5, 24).rotateX(Math.PI / 2), red, [0, 0, s * h * .22], spin); add(new THREE.CylinderGeometry(rim * .14, rim * .14, W * .62, 16).rotateX(Math.PI / 2), iron, [0, 0, s * h * .26], spin);
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; add(new THREE.CylinderGeometry(.013, .013, .05, 6).rotateX(Math.PI / 2), iron, [Math.cos(a) * rim * .52, Math.sin(a) * rim * .52, s * h * .34], spin); add(new THREE.CylinderGeometry(rim * .085, rim * .085, .012, 16).rotateX(Math.PI / 2), dark, [Math.cos(a + .39) * rim * .74, Math.sin(a + .39) * rim * .74, s * (h * .12 + .032)], spin); }
+    dressWheel(add, spin, R, rim, W, s, lugs > 0);
   }
   for (const s of [-1, 1]) { wheel(.76, .40, .42, 20, 1.18, s * .80, root); wheel(.43, .19, .235, 0, 3.42, s * .66, root); }
 
@@ -86,19 +88,19 @@ export function buildTractor(P) {
   add(new THREE.CylinderGeometry(.05, .05, 1.8, 12), iron, [-2.75, .44, 0], tr, [Math.PI / 2, 0, 0]); for (const s of [-1, 1]) { wheel(.44, .22, .24, 0, -2.75, s * .86, tr); for (let i = 0; i < 5; i++) add(new THREE.BoxGeometry(.95 - i * .16, .018, .07), dark, [-2.75, .60 + i * .02, s * .55], tr); }
   /* silk skirt with gold fringe, pleated */
   { const n = 420, g = new THREE.PlaneGeometry(4.2, .42, n, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), d = (.21 - p.getY(i)) / .42; p.setZ(i, Math.sin(x * 46) * .022 * (.3 + d) + Math.sin(x * 11) * .015 * d); p.setY(i, p.getY(i) - Math.abs(Math.sin(x * 2.99)) * .0 ); } g.computeVertexNormals(); const c = canvas(64, 256, (q, w, h) => { q.fillStyle = '#c21a5b'; q.fillRect(0, 0, w, h); q.fillStyle = '#f2b530'; q.fillRect(0, 0, w, 16); q.fillRect(0, h - 58, w, 8); q.fillRect(0, h - 40, w, 40); q.fillStyle = 'rgba(90,40,0,.45)'; for (let i = 0; i < w; i += 5) q.fillRect(i, h - 32, 2, 32); }); const m = new THREE.MeshPhysicalMaterial({ map: tex(c, { rx: 60 }), side: THREE.DoubleSide, roughness: .55, sheen: 1, sheenColor: '#ff8fb8', sheenRoughness: .4 }); for (const s of [-1, 1]) add(g, m, [-2.35, .78, s * 1.045], bed, [0, s < 0 ? Math.PI : 0, 0]); const e = add(new THREE.PlaneGeometry(2.05, .42, 200, 4), m, [-4.45, .78, 0], bed, [0, -Math.PI / 2, 0]); const ep = e.geometry.attributes.position; for (let i = 0; i < ep.count; i++) ep.setZ(i, Math.sin(ep.getX(i) * 46) * .02); e.geometry.computeVertexNormals(); }
-  /* banana stems tied at the corners, and flower strings */
-  const stem = new THREE.MeshStandardMaterial({ map: tex(noiseFill(N, noise(N, 5, 4), '#5f7a2c', '#b9c069'), { rx: 1, ry: 3 }), roughness: .7 }), lf = bananaLeaf();
-  for (const x of [-4.2, -.5]) for (const z of [-.86, .86]) { const g = new THREE.Group(); g.position.set(x, 1.02, z); bed.add(g); add(lathe([[.075, 0], [.07, .7], [.058, 1.5], [.045, 1.9]], 16), stem, null, g); for (let i = 0; i < 6; i++) { const l = add(lf.g, lf.m, [0, 1.75 + i * .03, 0], g); l.rotation.y = i * 2.4 + x + z; l.scale.setScalar(.62 + (i % 3) * .1); l.rotation.order = 'YXZ'; l.rotation.x = i > 3 ? .5 : 0; } }
+  /* strings of flowers along the sides */
   const T = []; for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const a = -4.38 + i * .816; T.push({ r: .038, cols: i % 2 ? [Y, Y, Y, W] : [O, O, O, W], pts: swag([a, 1.42, s * 1.07], [a + .816, 1.42, s * 1.07], .17) }); T.push({ r: .03, cols: [R, W, O], pts: [[a, 1.40, s * 1.075], [a, 1.22, s * 1.08], [a, 1.10, s * 1.08]] }); } }
-  T.push({ r: .03, cols: [Y, O, W], pts: swag([-4.2, 2.72, .86], [-.5, 2.72, .86], -.0, 4).map((p, i, A) => (i % 4 ? [p[0], p[1], p[2]] : p)).slice(0, 0).concat([[-4.2, 2.5, .88], [-4.2, 2.1, .9], [-4.2, 1.6, .92]]) }, { r: .03, cols: [Y, O, W], pts: [[-.5, 2.5, .88], [-.5, 2.1, .9], [-.5, 1.6, .92]] });
   bed.add(garlands(T, 1.4, true));
   /* bulbs along the trolley */
   const bl = []; for (const s of [-1, 1]) for (let i = 0; i < 52; i++) bl.push(V(-4.38 + i * .0796, 1.445 + (i % 2) * .012, s * 1.045)); for (let i = 0; i < 24; i++) bl.push(V(-4.44, 1.445, -.98 + i * .085));
-  for (const x of [-4.2, -.5]) for (const z of [-.86, .86]) for (let i = 0; i < 20; i++) { const a = i * .9; bl.push(V(x + Math.cos(a) * .085, 1.1 + i * .085, z + Math.sin(a) * .085)); }
   const bulbM = new THREE.MeshBasicMaterial({ color: '#fff' }), bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.0135, 8, 6), bulbM, bl.length), o = new THREE.Object3D(); bl.forEach((p, i) => { o.position.copy(p); o.updateMatrix(); bulbs.setMatrixAt(i, o.matrix); }); bulbs.frustumCulled = false; bed.add(bulbs);
   const pal = ['#ffb44a', '#ff4a3a', '#ffd873', '#46d06a', '#5a8cff', '#ff5ab0'].map((c) => new THREE.Color(c)), bc = new THREE.Color();
   const lights = (night, t) => { bl.forEach((_, i) => { const on = .55 + .45 * Math.sin(t * 5 + i * 1.05); bulbs.setColorAt(i, bc.copy(pal[i % 6]).multiplyScalar(.35 + night * (1 + 6 * Math.max(0, on)))); }); bulbs.instanceColor.needsUpdate = true; lampOn.emissiveIntensity = night * 9; };
-  return { root, body, bed, moving: [flag], trolley: tr, wheels, wave, lights };
+  /* the festival dress, and small flags that share one waving shape */
+  const dt = dressTractor(add, body), db = dressTrolley(add, bed), pg = new THREE.PlaneGeometry(.34, .20, 8, 2), pb = pg.attributes.position.array.slice(); for (let i = 0; i < pb.length; i += 3) pb[i + 1] *= 1 - (pb[i] + .17) / .34 * .92;
+  const pennants = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .7 }), db.flags.length); db.flags.forEach(([x, y, z], i) => { o.position.set(x - .175, y, z); o.updateMatrix(); pennants.setMatrixAt(i, o.matrix); pennants.setColorAt(i, bc.set(i % 2 ? '#ffb81f' : '#e0140f')); }); pennants.castShadow = true; bed.add(pennants);
+  const waveAll = (t) => { wave(t); const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const u = (pb[i * 3] + .17) / .34; p.setXYZ(i, -pb[i * 3], pb[i * 3 + 1] + Math.sin(u * 6 - t * 10) * .014 * u, Math.sin(u * 7 - t * 12) * .040 * u); } p.needsUpdate = true; pg.computeVertexNormals(); };
+  return { root, body, bed, moving: [flag], trolley: tr, wheels, wave: waveAll, lights: (n, t) => { lights(n, t); dt.update(n, t); db.update(n, t); } };
 }
 
 let bl;

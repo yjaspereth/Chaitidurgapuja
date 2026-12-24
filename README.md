@@ -15,10 +15,12 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 |---|---|
 | पूजा की तिथियाँ और countdown | `src/main.js` में सबसे ऊपर |
 | Countdown के नीचे लिखी तारीख और बाकी सब लिखावट | `index.html` |
-| वीडियो | `src/main.js` में `videos` |
+| पूजा की कथा और उसके वीडियो | `index.html` में `#story` |
 | रंग और अक्षर | `src/style.css` |
 | कैमरा, धूप, रात | `src/scene.js` |
 | ट्रैक्टर और ट्रॉली | `src/tractor.js` |
+| सजावट: छतरी, झालर, फूल, चित्रकारी, बल्ब | `src/decor.js` |
+| आकाश की आतिशबाज़ी | `src/fireworks.js` |
 | सड़क, गेहूँ, पेड़, गेट | `src/village.js` |
 | मैया की सजावट, चेहरा, शेर | `src/murti.js` |
 | मूर्ति का आकार | `tools/bake.mjs`, फिर `node tools/bake.mjs` |
@@ -28,7 +30,7 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 
 `studio.html` सिर्फ मूर्ति को पास से देखने के लिए है (dev में), और `studio.html?gaon` गाँव के लोगों को। पुराना डिज़ाइन `archive/v1-parikrama/` में है।
 
-2027 की तिथियाँ अनुमान हैं। समिति से पक्की होने पर ही "संभावित" हटाएँ।
+2027 की तिथियाँ और तिथि के समय दृक् पंचांग से हैं। अनुष्ठानों का क्रम समिति के 2023 के कार्यक्रम से है।
 
 ## इंटरनेट पर डालना
 

@@ -14,18 +14,21 @@
 </head>
 <body>
 <a class="skip" href="#programme"><span lang="hi">सीधे कार्यक्रम पर जाएँ</span><span lang="en">Skip to programme</span></a>
-<header>
-  <a class="brand" href="#top"><span lang="hi">चैती दुर्गा पूजा, सरिसब</span><span lang="en">Chaiti Durga Puja, Sarisab</span></a>
-  <nav>
+<header id="bar">
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg><span class="sr"><span lang="hi">सूची</span><span lang="en">Menu</span></span></button>
+  <nav id="nav">
+    <a href="#story"><span lang="hi">पूजा की कथा</span><span lang="en">The story</span></a>
     <a href="#programme"><span lang="hi">कार्यक्रम</span><span lang="en">Programme</span></a>
-    <a href="#films"><span lang="hi">वीडियो</span><span lang="en">Videos</span></a>
     <a href="#contact"><span lang="hi">संपर्क</span><span lang="en">Contact</span></a>
   </nav>
+  <a class="brand" href="#top"><b><span lang="hi">चैती दुर्गा पूजा</span><span lang="en">Chaiti Durga Puja</span></b><img src="/header/emblem.svg" width="104" height="104" alt=""><span class="where"><span lang="hi">सरिसब, बेनीपट्टी</span><span lang="en">Sarisab, Benipatti</span></span></a>
+  <div class="tools">
   <button id="sound" type="button" aria-pressed="false" hidden>
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
     <span class="off"><span lang="hi">भजन सुनें</span><span lang="en">Play the bhajan</span></span><span class="live"><span lang="hi">भजन रोकें</span><span lang="en">Pause the bhajan</span></span>
   </button>
   <button id="lang" type="button"><span lang="hi">English</span><span lang="en">हिंदी</span></button>
+  </div>
 </header>
 <div id="welcome" hidden>
   <p class="jai"><span lang="hi">जय माता दी</span><span lang="en">Jai Mata Di</span></p>
@@ -38,7 +41,6 @@
   <canvas id="world" aria-hidden="true"></canvas>
   <div class="say s0 on">
     <h1><span lang="hi">माँ भगवती का शुभागमन</span><span lang="en">Maiya is coming</span></h1>
-    <p><span lang="hi">चैती दुर्गा पूजा, सरिसब, बेनीपट्टी</span><span lang="en">Chaiti Durga Puja, Sarisab, Benipatti</span></p>
   </div>
   <div class="say s1">
     <h2><span lang="hi">माँ बेल्ही भगवती</span><span lang="en">Maa Belhi Bhagwati</span></h2>
@@ -59,35 +61,60 @@
 </div></div>
 
 <div id="solid">
-  <section id="programme" class="band red">
+  <section id="story" class="band tint">
     <div class="wrap">
-      <h2><span lang="hi">संभावित कार्यक्रम, वर्ष 2027</span><span lang="en">Expected programme, 2027</span></h2>
-      <p class="note"><span lang="hi">ये तिथियाँ वर्ष 2023 के कार्यक्रम एवं वर्ष 2027 के पंचांग पर आधारित अनुमान हैं। समिति द्वारा इनकी आधिकारिक घोषणा अभी शेष है।</span><span lang="en">These dates are worked out from the 2023 programme and the 2027 panchang. The committee has not announced them yet.</span></p>
-      <ol id="days"></ol>
-      <p class="daily"><span lang="hi">वर्ष 2023 का दैनिक क्रम: रुद्राभिषेक, दुर्गा सप्तशती पाठ, सायं 6 से 8 बजे तक भजन संध्या एवं रात्रि 8 बजे महाआरती।</span><span lang="en">Every day in 2023: Rudrabhishek, Durga Saptashati recitation, bhajans from 6 to 8 pm, Maha Aarti at 8 pm.</span></p>
-    </div>
-  </section>
-
-  <section id="place" class="band gold">
-    <div class="wrap two">
-      <div>
-        <h2><span lang="hi">सरोवर तट पर माँ का पावन धाम</span><span lang="en">A temple beside the pond</span></h2>
-        <p><span lang="hi">माँ बेल्ही भगवती का मंदिर सरिसब ग्राम में बेल्ही पोखर के तट पर, राज्य राजमार्ग 52 के निकट स्थित है। सरिसब, बेनीपट्टी नगर पंचायत के अंतर्गत आता है तथा बछराजा नदी यहीं से होकर बहती है।</span><span lang="en">The Belhi Bhagwati temple stands at Belhi Pokhar in Sarisab, near State Highway 52. Sarisab is a village within Benipatti Nagar Panchayat, and the Bachhraja river runs through it.</span></p>
-        <p><span lang="hi">वर्ष 2020 में मंदिर के सरोवर पर नवनिर्मित घाट का उद्घाटन किया गया।</span><span lang="en">A new ghat on the temple pond was opened in 2020.</span></p>
+      <h2><span lang="hi">मिट्टी से माँ तक, सरिसब की कथा</span><span lang="en">From clay to Maa, a story of Sarisab</span></h2>
+      <div class="opening">
+        <p><span lang="hi">बेनीपट्टी के सरिसब ग्राम में बेल्ही पोखर के तट पर माँ बेल्ही भगवती का मंदिर है। समिति के अध्यक्ष ने मार्च 2023 में बताया था कि यहाँ 26 वर्षों से माँ की आराधना हो रही है। एक पूरी पीढ़ी इसी पूजा के साथ बड़ी हुई है।</span><span lang="en">On the bank of Belhi Pokhar, in the village of Sarisab, stands the temple of Maa Belhi Bhagwati. In March 2023 the committee’s president counted 26 years of worship here. A whole generation has grown up with this puja.</span></p>
+        <p><span lang="hi">कथा हर वर्ष मिट्टी से आरंभ होती है। प्रतिमा गढ़ने से पहले ग्रामवासी खेत में एकत्र होकर उस मिट्टी की पूजा करते हैं, जिससे माँ का रूप बनेगा।</span><span lang="en">Every year the story begins with earth. Before the image is made, the villagers gather in a field and worship the clay that will become Maa.</span> <a href="https://www.youtube.com/watch?v=gz00Tf0XuhA" target="_blank" rel="noopener"><span lang="hi">मृत्तिका पूजन देखें</span><span lang="en">Watch the clay being worshipped</span></a></p>
       </div>
-      <p class="big"><b>26</b><span lang="hi">वर्षों से पूजा का आयोजन, जैसा समिति के अध्यक्ष ने मार्च 2023 में बताया। इसके अनुसार पूजा का शुभारंभ लगभग वर्ष 1997 में हुआ।</span><span lang="en">years of worship, by the committee president’s count in March 2023. That places the beginning around 1997.</span></p>
+      <article>
+        <div class="vid"><button type="button" data-id="1rIQ9C3xDG4" aria-label="चैती दुर्गा पूजा स्थान, सरिसब / Chaiti Durga Puja Sthan, Sarisab"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/1rIQ9C3xDG4/hq720.jpg"></button></div>
+        <div>
+          <h3><span lang="hi">सिर पर कलश, साथ में पूरा ग्राम</span><span lang="en">Kalash on their heads, the village beside them</span></h3>
+          <p><span lang="hi">नवरात्र से एक दिन पहले, प्रातःकाल कलश शोभायात्रा निकलती है। सिर पर कलश लिए ग्राम की बेटियाँ चलती हैं और उनके साथ पूरा ग्राम चल पड़ता है। अगले दिन कलश स्थापित होता है और माँ के नौ दिन आरंभ होते हैं।</span><span lang="en">On the morning before Navratri the kalash procession sets out. The girls of the village walk with the pots on their heads, and everyone walks with them. The next day the kalash is set in its place, and Maa’s nine days begin.</span></p>
+        </div>
+      </article>
+      <article>
+        <div class="vid"><button type="button" data-id="cEtWYJacMfo" aria-label="चैती दुर्गा पूजा, 2020 / Chaiti Durga Puja, 2020"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/cEtWYJacMfo/hq720.jpg"></button></div>
+        <div>
+          <h3><span lang="hi">बिल्व वृक्ष को निमंत्रण, फिर निशा पूजा</span><span lang="en">The bel tree is invited, then comes the night puja</span></h3>
+          <p><span lang="hi">षष्ठी को बेलन्योति होती है, जब बिल्व वृक्ष को पूजा का निमंत्रण दिया जाता है। सप्तमी आते-आते पंडाल रोशनी से जगमगा उठता है। उसी रात्रि निशा पूजा होती है।</span><span lang="en">On Shashthi comes Belnyoti, when the bel tree is invited to the puja. By Saptami the pandal is glowing with lights, and that night the Nisha Puja is held.</span></p>
+        </div>
+      </article>
+      <article>
+        <div class="vid"><button type="button" data-id="lkUxfE-eXX4" aria-label="माँ बेल्ही भगवती की आरती, 2024 / Aarti of Maa Belhi Bhagwati, 2024"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/lkUxfE-eXX4/hq720.jpg"></button></div>
+        <div>
+          <h3><span lang="hi">रात्रि के आठ बजे, महाआरती</span><span lang="en">Eight at night, the Maha Aarti</span></h3>
+          <p><span lang="hi">सायं छह बजे भजन आरंभ होते हैं। आठ बजते ही महाआरती का समय होता है। पंडाल जुड़े हुए हाथों से भर जाता है और सबकी दृष्टि माँ के मुख पर ठहर जाती है।</span><span lang="en">The bhajans begin at six. At eight it is time for the Maha Aarti. The pandal fills with folded hands, and every eye rests on Maa’s face.</span></p>
+        </div>
+      </article>
+      <article>
+        <div class="vid"><button type="button" data-id="z_FMq8404i4" aria-label="माँ भगवती की प्रतिमा का विसर्जन / Visarjan of Mata Rani"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/z_FMq8404i4/hq720.jpg"></button></div>
+        <div>
+          <h3><span lang="hi">और फिर विदाई</span><span lang="en">And then, the farewell</span></h3>
+          <p><span lang="hi">नवमी को हवन और कुमारी-बटुक भोजन होता है। दशमी को माँ सजी हुई ट्रॉली पर ग्राम के पथ से विदा होती हैं। जिस मिट्टी को प्रणाम कर उनका रूप गढ़ा गया था, वह जल में विलीन हो जाती है। सरिसब फिर अगले चैत्र की राह देखने लगता है।</span><span lang="en">Navami brings the havan and the Kumari-Batuk Bhojan. On Dashami, Maa leaves along the village road on a decorated trolley. The clay they once bowed to dissolves in the water, and Sarisab begins to wait for the next Chaitra.</span></p>
+        </div>
+      </article>
+      <p class="after"><a href="https://www.youtube.com/@chaitiDurgaPuja" target="_blank" rel="noopener"><span lang="hi">समिति के सभी वीडियो यूट्यूब पर देखें</span><span lang="en">See all the committee’s videos on YouTube</span></a></p>
     </div>
   </section>
 
-  <section id="films" class="band night">
+  <section id="programme" class="band">
     <div class="wrap">
-      <h2><span lang="hi">समिति की वीडियो प्रस्तुतियाँ</span><span lang="en">From the committee’s channel</span></h2>
-      <div id="vids"></div>
-      <p><a href="https://www.youtube.com/@chaitiDurgaPuja" target="_blank" rel="noopener"><span lang="hi">यूट्यूब पर सभी वीडियो देखें</span><span lang="en">See every video on YouTube</span></a></p>
+      <h2><span lang="hi">चैत्र नवरात्र 2027 का कार्यक्रम</span><span lang="en">Chaitra Navratri 2027 programme</span></h2>
+      <p class="lead"><span lang="hi">सभी तिथियाँ एवं समय दृक् पंचांग के अनुसार हैं। अनुष्ठानों का क्रम समिति के वर्ष 2023 के आयोजन पर आधारित है।</span><span lang="en">Every date and time follows the Drik Panchang. The order of the rituals follows the committee’s 2023 puja.</span></p>
+      <ol id="days"></ol>
+      <h3><span lang="hi">प्रतिदिन का क्रम</span><span lang="en">Every day</span></h3>
+      <dl class="daily">
+        <div><dt><span lang="hi">दिन में</span><span lang="en">By day</span></dt><dd><span lang="hi">रुद्राभिषेक एवं दुर्गा सप्तशती पाठ</span><span lang="en">Rudrabhishek and Durga Saptashati</span></dd></div>
+        <div><dt><span lang="hi">सायं 6 से 8 बजे</span><span lang="en">6 to 8 pm</span></dt><dd><span lang="hi">भजन संध्या</span><span lang="en">Bhajans</span></dd></div>
+        <div><dt><span lang="hi">रात्रि 8 बजे</span><span lang="en">8 pm</span></dt><dd><span lang="hi">महाआरती</span><span lang="en">Maha Aarti</span></dd></div>
+      </dl>
     </div>
   </section>
 
-  <section id="contact" class="band last">
+  <section id="contact" class="band tint">
     <div class="wrap two">
       <div>
         <h2><span lang="hi">समिति से संपर्क करें</span><span lang="en">Reach the committee</span></h2>
@@ -108,6 +135,8 @@
         <a href="https://www.mybenipatti.in/2023/03/blog-post_80.html" target="_blank" rel="noopener">BNN News, 2023</a>,
         <a href="https://www.mybenipatti.in/2020/06/13-Lakh-Ke-Yojana-Se-Banegi-Sadak.html" target="_blank" rel="noopener">BNN News, 2020</a>,
         <a href="https://www.drikpanchang.com/navratri/chaitra-vasant-navratri-dates.html?year=2027" target="_blank" rel="noopener">Drik Panchang</a>,
+        <a href="https://www.drikpanchang.com/navratri/chaitra-navratri-ghatasthapana.html?geoname-id=1273491" target="_blank" rel="noopener">Drik Panchang, Darbhanga</a>,
+        <a href="https://mithiladharohar.blogspot.com/2026/04/mithila-panchang-calendar-2027.html" target="_blank" rel="noopener">Maithili Panchang 2026-27</a>,
         <a href="https://en.wikipedia.org/wiki/Belnati_Beltodi" target="_blank" rel="noopener">Belnyoti, Wikipedia</a></p>
       <p><span lang="hi">पृष्ठभूमि भजन: "जगदम्ब अहि अवलम्ब हमर", स्वर: कुंज बिहारी मिश्र, प्रस्तुति:</span><span lang="en">Background bhajan: "Jagdamb Ahi Avlamb Hamar", sung by Kunj Bihari Mishr, released by</span>
         <a href="https://www.youtube.com/watch?v=d9Yh9SToTnU" target="_blank" rel="noopener">Maithili Ganga, Ganga Cassette</a></p>

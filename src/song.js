@@ -28,7 +28,7 @@ export async function createSong(near, changed, held) {
     if (s) { drop(); if (!heard) { heard = true; start(); } timer = setInterval(follow, 60, .2); }
     changed(s);
   }
-  const on = ['click', 'touchend', 'keydown'], first = (e) => { if (wanted && !e.target.closest?.('#sound,#vids')) play(); };
+  const on = ['click', 'touchend', 'keydown'], first = (e) => { if (wanted && !e.target.closest?.('#sound,.vid')) play(); };
   const refused = () => { if (!wanted || sounding() || document.hidden) return; for (const t of on) document.addEventListener(t, first, true); if (!heard) held?.(); };
   function drop() { for (const t of on) document.removeEventListener(t, first, true); }
   function play() { ctx.resume().catch(() => {}); a.play().then(() => setTimeout(refused, 600), (e) => { if (e.name === 'NotAllowedError') refused(); }); }
