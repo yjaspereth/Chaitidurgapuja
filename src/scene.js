@@ -6,7 +6,7 @@ import { buildTractor } from './tractor.js';
 import { buildVillage } from './village.js';
 import { buildPeople, buildFlowers, CROWD } from './people.js';
 import { createFireworks } from './fireworks.js';
-import { LEVELS, readDevice, guessLevel, fitLevel } from './device.js';
+import { LEVELS, LEAN, readDevice, guessLevel, fitLevel } from './device.js';
 
 const mix = THREE.MathUtils.lerp, sst = THREE.MathUtils.smoothstep;
 /* camera for each part of the journey: position, target, picture shift (x: share of width, y: share of height) */
@@ -80,13 +80,15 @@ export async function createScene(canvas, still) {
     glow.setSize(W * pr, H * pr); fw.setSize(W * pr, H * pr);
     cam.aspect = W / H; v.dU.k.value = H * pr / (2 * Math.tan(15 * Math.PI / 180));
   }
-  function setLevel(n) {
-    level = n; Q = LEVELS[n]; glow.setSamples(Q.aa); v.setLeaf(Q.leaf); fw.setShells(Q.shells); pet.count = Q.petals; lightFlowers(scene, n === 0);
+  function setLevel(n, lean) {
+    level = n; Q = lean ? LEAN : LEVELS[n]; glow.setSamples(Q.aa); v.setLeaf(Q.leaf); fw.setShells(Q.shells); pet.count = Q.petals; lightFlowers(scene, n === 0);
     if (key.shadow.mapSize.x !== Q.sh) { key.shadow.mapSize.setScalar(Q.sh); key.shadow.map?.dispose(); key.shadow.map = null; tick = 0; }
+    if (plain && n > 2) shine();
     resize();
   }
-  // weak chips do without the lacquer and velvet shine, which costs them the most per pixel
-  let plain = false; const simplify = (part = scene) => { plain = true; part.traverse((o) => { const m = o.material; if (m?.isMeshPhysicalMaterial) { m.clearcoat = 0; m.sheen = 0; m.needsUpdate = true; } }); };
+  // weak chips do without the lacquer and velvet shine, which costs them the most per pixel; it comes back if the chip proves strong
+  let plain = false; const simplify = (part = scene) => { plain = true; part.traverse((o) => { const m = o.material; if (m?.isMeshPhysicalMaterial) { m.userData.shine ??= [m.clearcoat, m.sheen]; m.clearcoat = 0; m.sheen = 0; m.needsUpdate = true; } }); };
+  const shine = () => { plain = false; scene.traverse((o) => { const m = o.material; if (m?.userData?.shine) { [m.clearcoat, m.sheen] = m.userData.shine; delete m.userData.shine; m.needsUpdate = true; } }); };
   setLevel(level); if (level < 2) simplify(); veh.wave(.4);
   const mouse = [0, 0, 0, 0]; if (!still) addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse[2] = e.clientX / innerWidth - .5; mouse[3] = e.clientY / innerHeight - .5; } });
 
@@ -131,6 +133,6 @@ export async function createScene(canvas, still) {
   warm();
   // time a few real pictures on this very device, and choose its level from that; reading one pixel back makes the chip finish
   const one = new Uint8Array(4), gl = r.getContext(), shoot = (n) => { const at = performance.now(); for (let i = 0; i < n; i++) render(0, 0); r.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); return (performance.now() - at) / n; };
-  if (!fixed) { shoot(1); const ms = Math.min(shoot(4), shoot(4)), fit = device.save ? Math.min(1, fitLevel(ms, level)) : fitLevel(ms, level); device.ms = ms; device.guess = level; if (fit !== level) { setLevel(fit); if (fit < 2 && !plain) { simplify(); warm(); } else render(0, 0); } lastGate = null; }
+  if (!fixed) { shoot(1); const ms = Math.min(shoot(4), shoot(4)), fit = device.save ? Math.min(1, fitLevel(ms, level)) : fitLevel(ms, level); device.ms = ms; device.guess = level; if (fit !== level) { const was = plain; setLevel(fit); if (fit < 2 && !plain) simplify(); if (plain !== was) warm(); else render(0, 0); } lastGate = null; }
   return { render, resize, welcome, setLevel, device, fixed: !!fixed, get level() { return level; }, parts: { scene, veh, v, maiya, r, key }, info: r.info, skip() { intro = 1; } };
 }

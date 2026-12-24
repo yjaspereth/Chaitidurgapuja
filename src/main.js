@@ -1,4 +1,4 @@
-import { createGovernor } from './device.js';
+import { createGovernor, createPacer } from './device.js';
 import { createScene } from './scene.js';
 import { createSong } from './song.js';
 
@@ -107,22 +107,21 @@ function place() {
 }
 let scene = null, pos = null, last = performance.now(), shown = 0;
 measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
-/* Even pace: never more than 60 pictures a second, and each device draws as much as it can hold (src/device.js) */
-let governor = null;
+/* Even pace: about 60 pictures a second in step with the screen, and each device draws as much as it can hold (src/device.js) */
+let governor = null; const pacer = createPacer();
 function frame(t) {
   requestAnimationFrame(frame);
-  if (t - last < 1000 / (governor?.cap ?? 60) - 5) return;
-  const gap = t - last;
+  const gap = pacer.due(t, governor?.cap ?? 60); if (!gap) return;
   const real = Math.min(1, Math.max(0, (t - last) / 1000)); last = t;
-  root.classList.toggle('past', scrollY > top + span + innerHeight * 0.5); // the marigolds belong to the gate, not to the page below
+  root.classList.toggle('past', scrollY > top + span + 30); // the hanging cloth belongs to the 3D scene; the page below gets the plain bar
   if (scrollY > top + span + innerHeight) return;
   const goal = place(); pos = pos === null || still ? goal : pos + (goal - pos) * (1 - Math.exp(-real * 4.5));
   const k = Math.abs(goal - Math.round(goal)) < 0.3 ? Math.round(goal) : -1;
   if (k !== shown) { shown = k; says.forEach((s, i) => s.classList.toggle('on', i === k)); }
-  if (!still && !scene?.fixed) governor?.tick(gap);
+  if (!still && !scene?.fixed) governor?.tick(gap > 250 ? gap : gap * pacer.scale);
   scene?.render(pos, still ? 0 : Math.min(0.05, real));
 }
 requestAnimationFrame(frame);
 startSong(); // first of all, before the scene is built
-createScene($('#world'), still).then((s) => { scene = s; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [s.level, governor?.cap, s.device]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)).then(() => { governor = createGovernor(s.level, s.setLevel); document.addEventListener('visibilitychange', governor.reset); }), 300); })
+createScene($('#world'), still).then((s) => { scene = s; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [s.level, governor?.cap, s.device]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)).then(() => { governor = createGovernor(s.level, s.setLevel, s.device.save ? 1 : 4); document.addEventListener('visibilitychange', governor.reset); }), 300); })
   .catch((e) => console.warn('3D scene unavailable, showing the page without it', e));

@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { canvas, tex, noise, normalMap, rnd, TAU } from './tex.js';
 
 export async function loadParts(file = 'murti.bin') {
-  const r = await fetch(import.meta.env.BASE_URL + file); if (!r.ok) throw new Error(`${file} ${r.status}`);
-  const buf = await r.arrayBuffer(), dv = new DataView(buf), jl = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, jl))), base = 4 + jl, out = {};
+  const get = async (f) => { const r = await fetch(import.meta.env.BASE_URL + f); if (!r.ok) throw new Error(`${f} ${r.status}`); return r; };
+  // the build also has a packed copy, about a sixth smaller (vite.config.js); if anything is wrong with it, the plain file does
+  const packed = async () => new Response((await get(file + '.z')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), plain = async () => (await get(file)).arrayBuffer();
+  const buf = await (import.meta.env.PROD && 'DecompressionStream' in window ? packed().catch(plain) : plain()), dv = new DataView(buf), jl = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, jl))), base = 4 + jl, out = {};
   for (const [k, h] of Object.entries(H)) {
     const q = new Uint16Array(buf, base + h.p, h.n * 3), p = new Float32Array(h.n * 3); for (let i = 0; i < p.length; i++) p[i] = h.lo[i % 3] + q[i] / 65535 * h.S[i % 3];
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, base + h.nrm, h.n * 3), 3, true));

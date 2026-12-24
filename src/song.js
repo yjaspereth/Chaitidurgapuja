@@ -13,7 +13,7 @@ export const loudness = (near) => ({ gain: SONG.far + (SONG.gate - SONG.far) * n
    Rejects when there is no such file. */
 export async function createSong(near, changed, held) {
   // set up at once, not after the file has arrived, so that even a very early tap counts
-  const a = new Audio(); a.preload = 'auto';
+  const a = new Audio(); a.preload = 'metadata'; // the rest comes as it plays: loading it all ahead kept the 3D scene waiting on mobile data
   const ready = new Promise((ok, no) => { a.onloadedmetadata = ok; a.onerror = () => no(new Error('public/' + SONG.file + ' is missing or cannot be played')); }); a.src = import.meta.env.BASE_URL + SONG.file;
   // through Web Audio, because an iPhone ignores the volume of a plain player
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
