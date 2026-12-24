@@ -11,6 +11,8 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/src/style.css">
+<script>/* the curtain is down from the first moment; should the site's own script never arrive, it still opens */
+document.documentElement.classList.add('closed');setTimeout(function(){if(!window.pardaReady)document.documentElement.classList.remove('closed')},15000)</script>
 </head>
 <body>
 <a class="skip" href="#programme"><span lang="hi">सीधे कार्यक्रम पर जाएँ</span><span lang="en">Skip to programme</span></a>
@@ -30,10 +32,9 @@
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg><span class="sr"><span lang="hi">सूची</span><span lang="en">Menu</span></span></button>
   </div>
 </header>
-<div id="welcome" hidden>
-  <p class="jai"><span lang="hi">जय माता दी</span><span lang="en">Jai Mata Di</span></p>
-  <button type="button"><span lang="hi">दर्शन करें</span><span lang="en">Enter</span></button>
-  <p><span lang="hi">प्रवेश करते ही भजन प्रारंभ होगा</span><span lang="en">The bhajan begins as you enter</span></p>
+<div id="welcome">
+  <div class="parda"></div><div class="parda r"></div>
+  <button class="bell" type="button"><img src="/parda/ghanti.webp" width="480" height="1500" alt=""><span lang="hi">घंटी बजाएँ</span><span lang="en">Ring the bell</span></button>
 </div>
 
 <main>

@@ -56,7 +56,16 @@ export async function createScene(canvas, still) {
 
   /* reflections come from this same sky */
   const pm = new THREE.PMREMGenerator(r), envS = new THREE.Scene(), eg = new THREE.Mesh(new THREE.CircleGeometry(300, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#6d4e2e' })); eg.position.y = -2; envS.add(new THREE.Mesh(sky.geometry, skyM), eg);
-  const envAt = (n) => { U.n.value = n; eg.material.color.set(n ? '#1a1012' : '#6d4e2e'); return pm.fromScene(envS, .02, .1, 500).texture; }; const envDay = envAt(0), envNight = envAt(.55); scene.environment = envDay;
+  const envAt = (n) => { U.n.value = n; eg.material.color.set(n ? '#1a1012' : '#6d4e2e'); return pm.fromScene(envS, .02, .1, 500); }, envDay = envAt(0), envNight = envAt(.55), envMix = envAt(0);
+  // evening turns to night by mixing the two: switching from one to the other darkened everything within a single picture.
+  // three.js keeps these as cubes with a mip level for each roughness, so all six faces of each level are mixed
+  const mixM = new THREE.ShaderMaterial({ uniforms: { a: { value: envDay.texture }, b: { value: envNight.texture }, k: { value: 0 }, f: { value: 0 }, l: { value: 0 } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 u; void main(){ u = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: 'uniform samplerCube a, b; uniform float k, l; uniform int f; varying vec2 u; void main(){ vec3 d = f == 0 ? vec3(1., -u.y, -u.x) : f == 1 ? vec3(-1., -u.y, u.x) : f == 2 ? vec3(u.x, 1., u.y) : f == 3 ? vec3(u.x, -1., -u.y) : f == 4 ? vec3(u.x, -u.y, 1.) : vec3(-u.x, -u.y, -1.); gl_FragColor = mix(textureLod(a, d, l), textureLod(b, d, l), k); }' });
+  const mixS = new THREE.Scene(), mixQ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mixM); mixQ.frustumCulled = false; mixS.add(mixQ); let mixed = 0;
+  const mixEnv = (k) => {
+    if (k === mixed || (Math.abs(k - mixed) < .012 && k > 0 && k < 1)) return; const u = mixM.uniforms; mixed = u.k.value = k;
+    for (let l = 0; l < envMix.texture.mipmaps.length; l++) { const n = envMix.texture.mipmaps[l].width; envMix.viewport.set(0, 0, n, n); u.l.value = l; for (let f = 0; f < 6; f++) { u.f.value = f; r.setRenderTarget(envMix, f, l); r.render(mixS, cam); } } r.setRenderTarget(null);
+  }; scene.environment = envMix.texture;
 
   const key = new THREE.DirectionalLight('#ffc078', 4.4); key.castShadow = true; key.shadow.mapSize.setScalar(Q.sh); Object.assign(key.shadow.camera, { left: -9, right: 9, top: 8, bottom: -5, near: 1, far: 50 }); key.shadow.bias = -.0005; key.shadow.normalBias = .02; key.shadow.radius = 3; scene.add(key, key.target);
   const hemi = new THREE.HemisphereLight('#c7c4e6', '#8c5f38', .55); scene.add(hemi);
@@ -72,7 +81,7 @@ export async function createScene(canvas, still) {
   /* petals blown off the garlands */
   const pn = LEVELS.at(-1).petals, pg = new THREE.CircleGeometry(.032, 7).scale(1, .6, 1), pet = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8 }), pn), po = new THREE.Object3D(), ps = Array.from({ length: pn }, () => [Math.random(), Math.random(), Math.random(), Math.random() * 9]), pc = new THREE.Color(); for (let i = 0; i < pn; i++) pet.setColorAt(i, pc.set(['#ff8a00', '#ffb400', '#d5122a', '#ffe9d0'][i % 4])); pet.frustumCulled = false; scene.add(pet);
 
-  const fw = createFireworks(small); scene.add(fw.root); const glare = new THREE.HemisphereLight('#fff', '#000', 0); scene.add(glare);
+  const fw = createFireworks(small); scene.add(fw.root);
 
   let W, H, tall, tick = 0; const glow = createGlow(r);
   function resize() {
@@ -104,11 +113,11 @@ export async function createScene(canvas, still) {
     for (const [w, R] of veh.wheels) w.userData.spin.rotation.z -= run / R;
     const sp = dt ? Math.min(3, Math.abs(run / dt)) : 0, j = Math.min(1, sp / 2.5), n1 = Math.sin(time * 7.3) * .5 + Math.sin(time * 11.9) * .3 + Math.sin(time * 3.1) * .6;
     veh.body.position.y = n1 * .008 * j + Math.sin(time * 41) * .0012; veh.body.rotation.z = Math.sin(time * 5.1) * .004 * j; veh.bed.position.y = Math.sin(time * 5.7 + 1) * .010 * j + Math.sin(time * 9.7) * .005 * j; veh.bed.rotation.x = Math.sin(time * 2.9) * .008 * j; veh.bed.rotation.z = Math.sin(time * 4.3 + 2) * .004 * j;
-    if (dt) veh.wave(time); veh.lights(night, time); v.gate.position.x = gx; v.lamp.position.x = gx - 5.2; v.lamp.intensity = night * 84 * arrive; v.gate.visible = p > 1.6; v.update(dist, sp, time, dt, night, x);
+    veh.drive(time, j, arrive, dt); if (dt) veh.wave(time); veh.lights(night, time); v.gate.position.x = gx; v.lamp.position.x = gx - 5.2; v.lamp.intensity = night * 84 * arrive; v.gate.visible = p > 1.6; v.update(dist, sp, time, dt, night, x);
     if (crowd && (crowd.root.visible = arrive > .02)) { crowd.root.position.x = gx; crowd.update(time); flowers.update(time); }
 
     U.n.value = night; U.t.value = time; const f = scene.fog; f.color.copy(dayFog).lerp(duskFog, sst(night, 0, .55)).lerp(nightFog, sst(night, .5, 1)); f.near = mix(34, 16, night); f.far = mix(270, 110, night);
-    const nk = night > .5; if ((scene.environment === envNight) !== nk) scene.environment = nk ? envNight : envDay; scene.environmentIntensity = nk ? mix(1.0, .42, (night - .5) * 2) : mix(.95, .55, night * 2);
+    const dark = Math.min(1, Math.max(0, (night - .42) / .58)); mixEnv(dark ** .7); scene.environmentIntensity = mix(.614, .42, dark);
     key.intensity = mix(7.2, .28, sst(night, 0, .75)); key.color.set('#ffb566').lerp(pc.set('#8fa4ff'), sst(night, .45, .9)); key.position.copy(SUN).multiplyScalar(24).add(A.set(x - .3, 1.5, 0)); key.target.position.set(x - .3, 1.5, 0); hemi.intensity = mix(1.0, .1, night);
     lamp1.intensity = night * 10; lamp2.intensity = night * 8; head.intensity = night * 210 * (1 - .955 * arrive); r.info.reset(); // the shadow of the procession hardly changes, so weaker devices refresh it less often
     r.shadowMap.needsUpdate = tick++ % Q.every === 0;
@@ -120,7 +129,7 @@ export async function createScene(canvas, still) {
     A.fromArray(a.p).lerp(B.fromArray(b.p), t); const arc = Math.sin(Math.PI * t); A.z += arc * (i ? 1.6 : 0); A.y += arc * .3; const follow = p < .5 ? 0 : x; cam.position.set(A.x + follow * .8 + mouse[0] * .9, Math.max(.7, A.y - mouse[1] * .5), A.z); A.fromArray(a.t).lerp(B.fromArray(b.t), t); A.x += follow * .8 - (tall && i === 2 ? arc * 2.6 : 0); cam.lookAt(A);
     // on taller-than-wide screens keep the whole procession in the width
     const f0 = i || !tall ? a.f : 2 * Math.atan(Math.tan(a.f * Math.PI / 360) * Math.min(1, .47 / cam.aspect)) * 180 / Math.PI; cam.fov = mix(f0, b.f, t); cam.setViewOffset(W, H, mix(a.s[0], b.s[0], t) * W, mix(a.s[1], b.s[1], t) * H, W, H); sky.position.copy(cam.position);
-    const K = tall ? SKY_TALL : SKY_WIDE, box = K[i].map((n, j) => mix(n, K[i + 1][j], t)), power = mix(.72, .85, night); if (still && fw.posed !== Math.round(p)) { fw.pose(cam, box); fw.posed = Math.round(p); } fw.update(still ? 0 : dt, cam, power, box); glare.color.copy(fw.flash).multiplyScalar(.5); glare.intensity = night * .8;
+    const K = tall ? SKY_TALL : SKY_WIDE, box = K[i].map((n, j) => mix(n, K[i + 1][j], t)), power = mix(.72, .85, night); if (still && fw.posed !== Math.round(p)) { fw.pose(cam, box); fw.posed = Math.round(p); } fw.update(still ? 0 : dt, cam, power, box);
     glow.render(scene, cam, mix(.10, .42, night));
   }
   // the villagers come in after the first picture is up, a person at a time, and are drawn once before anyone scrolls to them

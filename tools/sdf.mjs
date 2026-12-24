@@ -38,10 +38,17 @@ function mesh(f, lo, hi, h) {
 }
 
 
-/* parts: { name: [shape, low corner, high corner, cell size] }. self: import.meta.url of the calling script. */
+/* drops the triangles nobody can see, such as skin under cloth, and the points only they used */
+function trim(m, hide) {
+  const n = m.V.length / 3, cut = Uint8Array.from({ length: n }, (_, i) => hide(m.V[i * 3], m.V[i * 3 + 1], m.V[i * 3 + 2])), at = new Int32Array(n).fill(-1), V = [], N = [], I = [];
+  for (let t = 0; t < m.I.length; t += 3) { const q = [m.I[t], m.I[t + 1], m.I[t + 2]]; if (q.every((i) => cut[i])) continue; for (const i of q) { if (at[i] < 0) { at[i] = V.length / 3; for (let k = 0; k < 3; k++) { V.push(m.V[i * 3 + k]); N.push(m.N[i * 3 + k]); } } I.push(at[i]); } }
+  m.V = new Float32Array(V); m.N = new Int8Array(N); m.I = new Uint32Array(I);
+}
+
+/* parts: { name: [shape, low corner, high corner, cell size, optional test for points that stay hidden] }. self: import.meta.url of the calling script. */
 export async function sculpt(parts, self, out) {
   function bake(name) {
-  const [f, lo, hi, h] = parts[name], m = mesh(f, lo, hi, h), n = m.V.length / 3, S = hi.map((v, i) => v - lo[i] + 2 * h), q = new Uint16Array(m.V.length);
+  const [f, lo, hi, h, hide] = parts[name], m = mesh(f, lo, hi, h); if (hide) trim(m, hide); const n = m.V.length / 3, S = hi.map((v, i) => v - lo[i] + 2 * h), q = new Uint16Array(m.V.length);
   m.V.forEach((v, i) => { q[i] = clamp((v - lo[i % 3]) / S[i % 3], 0, 1) * 65535; });
   return { name, n, lo, S, q, N: m.N, idx: n < 65536 ? new Uint16Array(m.I) : m.I };
 }

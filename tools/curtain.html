@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><title>Curtain</title>
+<!-- Draws the pandal curtain, the marigold string and the temple bell of the opening screen.
+     Run `npm run dev`, open /tools/curtain.html and save the three pictures as parda.webp, ladi.webp and ghanti.webp in public/parda/ -->
+<body style="background:#555;margin:0"><script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const TAU = Math.PI * 2, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .95; r.shadowMap.enabled = true;
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+const save = (name, q) => { const im = new Image(); im.src = r.domElement.toDataURL('image/webp', q); im.id = name; im.style.height = '96vh'; document.body.append(im); return im.decode(); };
+
+/* ---------- the left half: velvet in deep folds, a zari border down the edge where the halves meet, a hem with fringe ---------- */
+const W = 1.1, wave = (x) => .9 * Math.sin(x * 9.1 + 1) + .7 * Math.sin(x * 23.7) + .4 * Math.sin(x * 41 + 2);
+const paint = document.createElement('canvas'); paint.width = 2640; paint.height = 2400; { const g = paint.getContext('2d'), k = 2400;
+  g.fillStyle = '#8a0a1f'; g.fillRect(0, 0, 2640, k);
+  const bud = (x, y, s, c) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = c; for (let i = 0; i < 8; i++) { g.rotate(TAU / 8); g.beginPath(); g.ellipse(0, -11, 4, 8.500, 0, 0, TAU); g.fill(); } g.beginPath(); g.arc(0, 0, 3.500, 0, TAU); g.fill(); g.restore(); };
+  const band = (x, w) => { g.fillStyle = '#e9ab38'; g.fillRect(x, 0, w, k); g.fillStyle = '#7d0a1c'; g.fillRect(x + 12, 0, w - 24, k); g.fillStyle = '#f3c25a'; g.fillRect(x + 19, 0, 5, k); g.fillRect(x + w - 24, 0, 5, k);
+    for (let y = 60; y < k; y += 84) { bud(x + w / 2, y, 1.45, '#f7c865'); g.fillStyle = '#f7c865'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + w / 2, y + 42 - 11); g.lineTo(x + w / 2 + s * 9, y + 42); g.lineTo(x + w / 2, y + 53); g.fill(); g.beginPath(); g.arc(x + w / 2 + s * 19, y + 42, 3.5, 0, TAU); g.fill(); } } };
+  band(2640 - 84, 84); g.fillStyle = '#e9ab38'; g.fillRect(2640 - 102, 0, 7, k);
+  g.fillStyle = '#e9ab38'; g.fillRect(0, k - 150, 2640, 150); g.fillStyle = '#7d0a1c'; g.fillRect(0, k - 138, 2640, 66); for (let x = 30; x < 2640; x += 60) bud(x, k - 105, 1.500, '#f7c865');
+  g.strokeStyle = '#8f5a0c'; g.lineWidth = 3; for (let x = 4; x < 2640; x += 11) { g.beginPath(); g.moveTo(x, k - 58); g.lineTo(x, k); g.stroke(); } }
+const shine = document.createElement('canvas'); shine.width = 1320; shine.height = 1200; { const g = shine.getContext('2d'); g.filter = 'none'; g.drawImage(paint, 0, 0, 1320, 1200); const d = g.getImageData(0, 0, 1320, 1200), a = d.data; for (let i = 0; i < a.length; i += 4) { const m = a[i + 1] > 95 ? 1 : 0; a[i] = 255; a[i + 1] = m ? 88 : 215; a[i + 2] = m ? 215 : 0; } g.putImageData(d, 0, 0); }
+const map = new THREE.CanvasTexture(paint); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 16; const mr = new THREE.CanvasTexture(shine);
+{
+  const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, W, 1, 0, -5, 5); s.environment = env; s.environmentIntensity = .22;
+  const g = new THREE.PlaneGeometry(W, 1, 1600, 160), p = g.attributes.position, shade = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + W / 2, y = p.getY(i) + .5, e = W - x, flat = Math.min(1, e / .05), f = TAU * x / .098 + wave(x) + .25 * Math.sin(y * 4 + x * 13), low = .75 + .25 * (1 - y);
+    p.setXYZ(i, x + .004 * Math.cos(f) * flat, y, (.021 * low * (Math.sin(f) + .28 * Math.sin(2 * f + .9)) + .004 * Math.sin(y * 9 + x * 31)) * (.28 + .72 * flat));
+    const h = (Math.sin(f) + .28 * Math.sin(2 * f + .9)) / 2.3 + .5, t = 1 - flat * .82 * (1 - Math.min(1, h * 1.25)) ** 1.3; shade.set([t, t * t, t * t], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+  g.computeVertexNormals();
+  s.add(new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, map, metalnessMap: mr, roughnessMap: mr, metalness: 1, roughness: 1, sheen: 1, sheenColor: '#d8323a', sheenRoughness: .5 })));
+  const a = new THREE.DirectionalLight('#ffd9b0', 3.3); a.position.set(2.4, 1.3, 1.25); const b = new THREE.DirectionalLight('#ff8a5a', .7); b.position.set(-2, .2, 1); s.add(a, b);
+  r.setSize(1320, 1200, false); r.setClearColor(0, 0); r.render(s, cam); await save('parda', .74);
+}
+/* ---------- one string of marigolds with a tassel of leaves, on nothing ---------- */
+{
+  const s = new THREE.Scene(), w = .085, cam = new THREE.OrthographicCamera(-w / 2, w / 2, 1, 0, -5, 5); s.environment = env; s.environmentIntensity = .55;
+  // a marigold: rings of ruffled petals, tighter towards the middle
+  const pts = [], cols = [], idx = []; for (let k = 0; k < 9; k++) { const u = k / 8, R0 = 1 - .92 * u, y = -.28 + .95 * u ** .8, n = Math.round(26 - 17 * u), seg = n * 6, base = pts.length / 3, off = Math.random() * 6;
+    for (let i = 0; i <= seg; i++) { const a = i / seg * TAU + off, w = .5 + .5 * Math.cos(a * n), rr = R0 * (.86 + .16 * w + .05 * Math.sin(a * 3 + k)), lift = .06 * Math.sin(a * n * .5 + k * 2); pts.push(Math.cos(a) * R0 * .45, y - .12, Math.sin(a) * R0 * .45, Math.cos(a) * rr, y + .05 + lift, Math.sin(a) * rr); const d = .30 + .1 * u, e = .72 + .28 * w; cols.push(d, d * d, d * d, e, e * e, e * e); if (i < seg) { const q = base + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } }
+  const flower = new THREE.BufferGeometry(); flower.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); flower.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); flower.setIndex(idx); flower.computeVertexNormals(); const head = flower;
+  const O = '#ff7a00', Y = '#ffb000', I = '#fff3dc', R = '#c1121f', str = (y0, y1, rad, cols) => { const G = new THREE.Group(), n = Math.max(1, Math.round((y0 - y1) / rad / 1.25)); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(head, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .8, color: cols[i % cols.length] })); m.position.set((Math.random() - .5) * rad * .18, y0 - i * rad * 1.25, (Math.random() - .5) * rad * .3); m.rotation.set(.9 + Math.random() * .5, Math.random() * 6, Math.random() * .6 - .3, 'XYZ'); m.scale.setScalar(rad * (.94 + Math.random() * .14)); m.castShadow = m.receiveShadow = true; G.add(m); } return G; };
+  s.add(str(1.01, .185, .0165, [O, O, O, O, O, Y, Y, I, R, I, Y, Y]), str(.178, .165, .0275, [R]), str(.128, .122, .0225, [Y]));
+  const leaf = new THREE.Shape(); leaf.moveTo(0, 0); leaf.bezierCurveTo(.016, -.03, .012, -.075, 0, -.105); leaf.bezierCurveTo(-.012, -.075, -.016, -.03, 0, 0); const lg = new THREE.ExtrudeGeometry(leaf, { depth: .001, bevelEnabled: true, bevelSize: .001, bevelThickness: .003, bevelSegments: 3, curveSegments: 14 });
+  for (const [t, z, c] of [[-.32, -.01, '#0f4a1c'], [.32, -.01, '#0f4a1c'], [0, .004, '#1a6426']]) { const m = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: c, roughness: .55, side: THREE.DoubleSide })); m.position.set(0, .112, z); m.rotation.z = t; s.add(m); }
+  const a = new THREE.DirectionalLight('#ffe2b8', 3.4); a.position.set(-1.2, 1.6, 2); a.castShadow = true; a.shadow.mapSize.set(1024, 4096); Object.assign(a.shadow.camera, { left: -.15, right: .15, top: 1, bottom: -1, near: .1, far: 6 }); a.shadow.bias = -.0004; s.add(a);
+  r.setSize(136, 1600, false); r.setClearColor(0, 0); r.render(s, cam); await save('ladi', .8);
+}
+/* ---------- a brass bell on its chain: height 1, the bell itself takes the lowest third ---------- */
+{
+  const s = new THREE.Scene(), w = .32, cam = new THREE.OrthographicCamera(-w / 2, w / 2, 1, 0, -5, 5); cam.position.set(0, .16, 1); cam.rotation.x = -.16; s.environmentIntensity = 1;
+  // a warm dark room with a few lamps, so that the metal has something to mirror
+  const R = new THREE.Scene(); R.background = new THREE.Color('#1c0a06'); for (const [x, y, z, a, b, c, k] of [[-3, 2.5, 2.5, 1.6, 4, '#ffe2b0', 9], [3.4, 1, 1.5, .7, 4, '#ffb060', 6], [0, 5, 1, 5, 2, '#fff0d8', 5], [0, -4, 1, 8, 3, '#7a1420', 2.2], [-1, .5, -5, 3, 2, '#ff9a50', 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(a, b), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); R.add(m); }
+  s.environment = new THREE.PMREMGenerator(r).fromScene(R, .012).texture;
+  // old brass: hammered, with darker hollows
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const g = cv.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < 5200; i++) { const v = 90 + Math.random() * 90; g.fillStyle = `rgba(${v},${v},${v},.16)`; g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 512, 2 + Math.random() * 13, 0, TAU); g.fill(); }
+  const bump = new THREE.CanvasTexture(cv); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(2, 1);
+  const brass = new THREE.MeshStandardMaterial({ color: '#c98a2c', metalness: 1, roughness: .3, roughnessMap: null, bumpMap: bump, bumpScale: .9, side: THREE.DoubleSide }), dark = new THREE.MeshStandardMaterial({ color: '#8a5a1c', metalness: 1, roughness: .42 });
+  const turn = (p, m, n = 160) => { const c = new THREE.CatmullRomCurve3(p.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal').getPoints(260).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)); const o = new THREE.Mesh(new THREE.LatheGeometry(c, n), m); o.castShadow = o.receiveShadow = true; s.add(o); return o; };
+  turn([[0, .355], [.016, .355], [.040, .348], [.058, .332], [.066, .308], [.070, .270], [.075, .225], [.084, .180], [.098, .145], [.118, .118], [.126, .108], [.127, .101], [.120, .099], [.112, .106], [.094, .140], [.080, .178]], brass);
+  for (const [y, q, k] of [[.322, .0645, .0032], [.312, .0675, .0022], [.196, .0815, .0034], [.186, .0838, .0022], [.133, .1065, .0036]]) { const o = new THREE.Mesh(new THREE.TorusGeometry(q, k, 14, 160).rotateX(Math.PI / 2), brass); o.position.y = y; s.add(o); }
+  turn([[0, .150], [.006, .148], [.006, .118], [.010, .112], [.021, .100], [.024, .086], [.018, .072], [.008, .066], [.007, .056], [0, .053]], dark, 60); // the clapper
+  turn([[0, .353], [.018, .355], [.020, .362], [.011, .368], [.010, .374], [.015, .380], [.012, .388], [0, .390]], brass, 60);
+  const link = new THREE.TorusGeometry(.0105, .0032, 14, 40).scale(.78, 1.35, 1); for (let i = 0; i < 27; i++) { const o = new THREE.Mesh(link, dark); o.position.y = .4015 + i * .0232; o.rotation.y = (i % 2 ? .35 : Math.PI / 2 + .35); o.castShadow = o.receiveShadow = true; s.add(o); }
+  const a = new THREE.DirectionalLight('#ffe6bf', 2.6); a.position.set(-1.4, 1.8, 1.6); a.castShadow = true; a.shadow.mapSize.set(2048, 2048); Object.assign(a.shadow.camera, { left: -.6, right: .6, top: .6, bottom: -.6, near: .1, far: 5 }); a.shadow.bias = -.0005; s.add(a);
+  r.toneMappingExposure = 1; r.setSize(480, 1500, false); r.setClearColor(0, 0); r.render(s, cam); await save('ghanti', .84);
+}
+document.title = 'done';
+</script>

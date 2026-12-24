@@ -26,17 +26,17 @@ export function createFireworks(small) {
     void main(){ int i = int(inf.x + .5); O = o[i]; P = p[i]; vec4 Q = q[i]; float u = position.x, s, e, on, age = O.w; D = normalize(dir); S = P.x * inf.y;
       if (Q.x > .5 && inf.w < .5) { D = normalize(vec3(D.x, D.y * .05, D.z)); float k = Q.y, h = Q.z; D = vec3(D.x, D.y * cos(k) - D.z * sin(k), D.y * sin(k) + D.z * cos(k)); D = vec3(D.x * cos(h) - D.y * sin(h), D.x * sin(h) + D.y * cos(h), D.z); }
       if (inf.w > 1.5) { float r = clamp(age / ${RISE.toFixed(2)} + 1., 0., 1.); s = max(0., r - u * .20); e = max(0., r - (u + .06) * .20); on = step(-${RISE.toFixed(2)}, age) * (1. - smoothstep(0., .10, age)) * .55; c = vec3(1.7, .95, .36); }
-      else { float life = Q.w * (.82 + .30 * inf.z), n = age / life, tail = P.z * min(1., .35 + age); s = max(0., age - u * tail); e = max(0., age - (u + .08) * tail); on = step(0., age) * (1. - smoothstep(.34, .80, n)) * mix(.30, 1., smoothstep(0., .22, age)); vec3 hot = vec3(1.9, 1.6, 1.2); c = mix(inf.w > .5 ? b[i] : a[i], b[i], inf.w > .5 ? 0. : smoothstep(.35, .85, n)); c = mix(c * 1.25, hot, exp(-age * 9.) * .4 + .06 * (1. - smoothstep(0., .10, u))); }
+      else { float life = Q.w * (.82 + .30 * inf.z), n = age / life, tail = P.z * min(1., .35 + age); s = max(0., age - u * tail); e = max(0., age - (u + .08) * tail); on = step(0., age) * (1. - smoothstep(.34, .80, n)) * mix(.04, 1., smoothstep(0., .34, age)); vec3 hot = vec3(1.9, 1.6, 1.2); c = mix(inf.w > .5 ? b[i] : a[i], b[i], inf.w > .5 ? 0. : smoothstep(.35, .85, n)); c = mix(c * 1.25, hot, exp(-age * 9.) * .4 + .06 * (1. - smoothstep(0., .10, u))); }
       float cap = u < .01 ? 1. : u > .99 ? -1. : 0.; vec4 A = projectionMatrix * modelViewMatrix * vec4(at(s), 1.), B = projectionMatrix * modelViewMatrix * vec4(at(e), 1.); vec2 x = (A.xy / A.w - B.xy / B.w) * view; float L = length(x); x = L > .001 ? x / L : vec2(0., 1.);
       A.xy += (vec2(-x.y, x.x) * position.y * (inf.w > 1.5 ? .7 : 1.) * mix(1.15, .7, u) + x * cap * 1.1) * w / view * 2. * A.w; gl_Position = A; z = vec4(u, position.y, inf.z, on); gl = inf.w > 1.5 ? .7 : clamp(P.z * .55, .12, .9); }`,
     fragmentShader: `uniform float t, k; varying vec3 c; varying vec4 z; varying float gl; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    void main(){ float side = max(0., 1. - z.y * z.y), along = pow(clamp(1. - z.x, 0., 1.), 1.35), s = h(vec2(floor(z.x * 14.) + z.z * 91., floor(t * 17. + z.z * 9.))); float tw = mix(1., .25 + 1.9 * step(.62, s), gl * smoothstep(.05, .30, z.x)); gl_FragColor = vec4(c * 2.1 * k * side * along * tw * z.w, 1.); }` });
+    void main(){ float side = max(0., 1. - z.y * z.y), along = pow(clamp(1. - z.x, 0., 1.), 1.35), s = h(vec2(floor(z.x * 14.) + z.z * 91., floor(t * 9. + z.z * 9.))); float tw = mix(1., .62 + .85 * step(.55, s), gl * smoothstep(.05, .30, z.x)); gl_FragColor = vec4(c * 2.1 * k * side * along * tw * z.w, 1.); }` });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 6; root.add(mesh);
-  /* the soft light each shell throws on its own smoke */
+  /* the soft light each shell throws on its own smoke. It swells and fades slowly, and nothing on the ground is lit by it: sudden light looks like a fault */
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(N * 3), 3)); pg.setAttribute('i', new THREE.Float32BufferAttribute(Array.from({ length: N }, (_, i) => i), 1));
-  const halo = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, vertexShader: `attribute float i; uniform vec4 o[${N}]; uniform vec3 a[${N}]; uniform vec2 view; varying vec3 c; void main(){ int j = int(i + .5); float t = o[j].w; vec4 P = projectionMatrix * modelViewMatrix * vec4(o[j].xyz - vec3(0., max(t, 0.) * .5, 0.), 1.); gl_Position = P; gl_PointSize = min(view.y * .62, 500.) * (.7 + .3 * min(1., max(t, 0.))); c = a[j] * step(0., t) * (exp(-t * 7.) * .34 + exp(-t * 1.5) * .10); }`, fragmentShader: 'uniform float k; varying vec3 c; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * k * pow(max(0., 1. - d), 2.2), 1.); }' })); halo.frustumCulled = false; halo.renderOrder = 6; root.add(halo);
+  const halo = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, vertexShader: `attribute float i; uniform vec4 o[${N}]; uniform vec3 a[${N}]; uniform vec2 view; varying vec3 c; void main(){ int j = int(i + .5); float t = o[j].w; vec4 P = projectionMatrix * modelViewMatrix * vec4(o[j].xyz - vec3(0., max(t, 0.) * .5, 0.), 1.); gl_Position = P; gl_PointSize = min(min(view.y * .62, view.x * .8), 500.) * (.7 + .3 * min(1., max(t, 0.))); c = a[j] * step(0., t) * smoothstep(0., .5, t) * exp(-t * 1.3) * .10; }`, fragmentShader: 'uniform float k; varying vec3 c; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * k * pow(max(0., 1. - d), 2.2), 1.); }' })); halo.frustumCulled = false; halo.renderOrder = 6; root.add(halo);
 
-  const shells = Array.from({ length: N }, (_, i) => ({ age: 99, wait: i * .55 + Math.random() * .3, life: 0 })), ray = new THREE.Vector3(), eye = new THREE.Vector3(), c1 = new THREE.Color(), flash = new THREE.Color(); let turn = 0;
+  const shells = Array.from({ length: N }, (_, i) => ({ age: 99, wait: i * .55 + Math.random() * .3, life: 0 })), ray = new THREE.Vector3(), eye = new THREE.Vector3(), c1 = new THREE.Color(); let turn = 0;
   const pick = () => { let r = Math.random() * KIND.reduce((s, k) => s + k.odds, 0); return KIND.find((k) => (r -= k.odds) < 0) ?? KIND[0]; };
   /* where in the picture a shell may open: x and y from -1 to 1 */
   function launch(s, i, cam, box) {
@@ -45,13 +45,13 @@ export function createFireworks(small) {
     const z = .85 + Math.random() * .55; U.p.value[i].set(k.v * z, k.d, k.tail, k.g * z); U.q.value[i].set(k.ring, .5 + Math.random() * 1.0, Math.random() * TAU, k.life);
     c1.set(k.gold ? '#ffc04a' : h[0]); U.a.value[i].set(c1.r, c1.g, c1.b); c1.set(k.gold ? '#ff8a24' : h[1]); U.b.value[i].set(c1.r, c1.g, c1.b); s.age = -RISE; s.life = k.life * 1.12; s.wait = .1 + Math.random() * 1.6;
   }
-  return { root, flash,
+  return { root,
     setShells(n) { live = Math.min(n, N); },
     setSize(w, h) { U.view.value.set(w, h); U.w.value = Math.max(1.05, h / 640); },
     /* power: how strongly they show; box: the part of the sky they use */
     update(dt, cam, power, box) {
-      U.k.value = power; U.t.value += dt; flash.setRGB(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-      shells.forEach((s, i) => { s.age += dt; if (s.age > s.life && i < live) { s.wait -= dt; if (s.wait <= 0) launch(s, i, cam, box); } U.o.value[i].w = s.age; if (s.age > 0) { const e = Math.exp(-s.age * 3.2) * power, a = U.a.value[i]; flash.r += a.x * e; flash.g += a.y * e; flash.b += a.z * e; } });
+      U.k.value = power; U.t.value += dt; cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      shells.forEach((s, i) => { s.age += dt; if (s.age > s.life && i < live) { s.wait -= dt; if (s.wait <= 0) launch(s, i, cam, box); } U.o.value[i].w = s.age; });
     },
     /* one still picture for people who ask for less motion, and for the first draw */
     pose(cam, box) { cam.updateMatrixWorld(); shells.forEach((s, i) => { launch(s, i, cam, box); s.age = i % 2 ? 99 : .5 + i * .12; U.o.value[i].w = s.age; }); },

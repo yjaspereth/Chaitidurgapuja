@@ -1,5 +1,5 @@
 /* The bhajan from the gate, sound only, from public/bhajan.mp3: soft and a little muffled down the road, full and clear on arrival.
-   It starts by itself the moment the page opens, wherever the browser allows sound. Where it does not, held() is told, and the
+   It starts by itself the moment the page opens, wherever the browser allows sound. Where it does not, the
    visitor's first tap, click or key anywhere starts it: browsers let no page make a sound before that. */
 export const SONG = {
   file: 'bhajan.mp3', // already cut to begin at 0:36 of the song
@@ -9,9 +9,9 @@ export const SONG = {
 /* near: 0 = far down the road, 1 = at the gate. cut: how much of the treble comes through */
 export const loudness = (near) => ({ gain: SONG.far + (SONG.gate - SONG.far) * near ** 1.6, cut: 2400 * (18000 / 2400) ** near });
 
-/* near() says how close Maiya is. changed(playing) is told whenever the sound starts or stops, held() when the browser wants a tap first.
+/* near() says how close Maiya is. changed(playing) is told whenever the sound starts or stops.
    Rejects when there is no such file. */
-export async function createSong(near, changed, held) {
+export async function createSong(near, changed) {
   // set up at once, not after the file has arrived, so that even a very early tap counts
   const a = new Audio(); a.preload = 'metadata'; // the rest comes as it plays: loading it all ahead kept the 3D scene waiting on mobile data
   const ready = new Promise((ok, no) => { a.onloadedmetadata = ok; a.onerror = () => no(new Error('public/' + SONG.file + ' is missing or cannot be played')); }); a.src = import.meta.env.BASE_URL + SONG.file;
@@ -29,7 +29,7 @@ export async function createSong(near, changed, held) {
     changed(s);
   }
   const on = ['click', 'touchend', 'keydown'], first = (e) => { if (wanted && !e.target.closest?.('#sound,.vid')) play(); };
-  const refused = () => { if (!wanted || sounding() || document.hidden) return; for (const t of on) document.addEventListener(t, first, true); if (!heard) held?.(); };
+  const refused = () => { if (!wanted || sounding() || document.hidden) return; for (const t of on) document.addEventListener(t, first, true); };
   function drop() { for (const t of on) document.removeEventListener(t, first, true); }
   function play() { ctx.resume().catch(() => {}); a.play().then(() => setTimeout(refused, 600), (e) => { if (e.name === 'NotAllowedError') refused(); }); }
   a.onplaying = a.onpause = ctx.onstatechange = tell;

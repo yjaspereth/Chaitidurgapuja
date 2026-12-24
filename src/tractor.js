@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { canvas, tex, noise, normalMap, noiseFill, rnd, TAU } from './tex.js';
 import { garlands, lathe, tube } from './murti.js';
 import { dressTractor, dressTrolley, dressWheel } from './decor.js';
+import { buildDriver } from './driver.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* +x is forward. Wheels touch y = 0. */
@@ -38,7 +39,6 @@ export function buildTractor(P) {
   add(new THREE.CylinderGeometry(.065, .065, .14, 20), dark, [2.72, 1.70, -.1]); add(new THREE.CylinderGeometry(.09, .09, .04, 20), dark, [2.72, 1.79, -.1]);
   /* driver's place */
   add(new THREE.BoxGeometry(1.0, .05, 1.1), iron, [1.62, .84, 0]); add(slab([[1.93, .86], [2.10, .86], [2.10, 1.58], [2.04, 1.62], [1.93, 1.50]], .56, .02), dark);
-  const st = new THREE.Group(); st.position.set(1.70, 1.80, 0); st.rotation.z = 1.02; body.add(st); add(new THREE.TorusGeometry(.20, .017, 12, 48).rotateX(Math.PI / 2), dark, null, st); for (let i = 0; i < 3; i++) add(new THREE.CylinderGeometry(.01, .01, .2, 8).translate(0, .1, 0).rotateZ(Math.PI / 2), chrome, null, st).rotation.y = i / 3 * TAU; add(new THREE.CylinderGeometry(.018, .018, .42, 10), dark, [0, -.21, 0], st);
   const seat = new THREE.Group(); seat.position.y = .22; body.add(seat); add(slab([[1.02, 1.12], [1.42, 1.12], [1.46, 1.16, 1.42, 1.20], [1.10, 1.22], [1.02, 1.52], [.94, 1.50]], .46, .035), dark, null, seat); add(new THREE.CylinderGeometry(.04, .06, .5, 12), iron, [1.2, .88, 0], seat);
   /* rear mudguards */
   for (const s of [-1, 1]) {
@@ -49,7 +49,7 @@ export function buildTractor(P) {
   add(new THREE.CylinderGeometry(.1, .1, 1.5, 20), iron, [1.18, .76, 0], body, [Math.PI / 2, 0, 0]); add(new THREE.CylinderGeometry(.045, .045, 1.25, 14), iron, [3.42, .45, 0], body, [Math.PI / 2, 0, 0]); add(new THREE.BoxGeometry(.18, .32, .12), iron, [3.42, .6, 0]);
 
   /* wheels */
-  const wheels = [];
+  const wheels = [], front = [];
   function wheel(R, W, rim, lugs, x, z, par) {
     const g = new THREE.Group(); g.position.set(x, R, z); par.add(g); wheels.push([g, R]); const s = Math.sign(z), h = W / 2, spin = new THREE.Group(); g.add(spin); g.userData.spin = spin;
     const prof = [[rim, -h * .72], [rim + .02, -h * .9], [R * .82, -h], [R * .93, -h * .92], [R * .975, -h * .55], [R * .985, 0], [R * .975, h * .55], [R * .93, h * .92], [R * .82, h], [rim + .02, h * .9], [rim, h * .72]];
@@ -61,12 +61,9 @@ export function buildTractor(P) {
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; add(new THREE.CylinderGeometry(.013, .013, .05, 6).rotateX(Math.PI / 2), iron, [Math.cos(a) * rim * .52, Math.sin(a) * rim * .52, s * h * .34], spin); add(new THREE.CylinderGeometry(rim * .085, rim * .085, .012, 16).rotateX(Math.PI / 2), dark, [Math.cos(a + .39) * rim * .74, Math.sin(a + .39) * rim * .74, s * (h * .12 + .032)], spin); }
     dressWheel(add, spin, R, rim, W, s, lugs > 0);
   }
-  for (const s of [-1, 1]) { wheel(.76, .40, .42, 20, 1.18, s * .80, root); wheel(.43, .19, .235, 0, 3.42, s * .66, root); }
+  for (const s of [-1, 1]) { wheel(.76, .40, .42, 20, 1.18, s * .80, root); wheel(.43, .19, .235, 0, 3.42, s * .66, root); front.push(wheels.at(-1)[0]); }
 
-  /* driver */
-  const man = new THREE.Group(); man.position.set(1.20, 1.44, 0); body.add(man);
-  const cot = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .9 }); add(P.kurta, cot('#eee7d8'), null, man); add(P.turban, new THREE.MeshPhysicalMaterial({ color: '#d9480a', roughness: .8, sheen: .6, sheenColor: '#ffb070' }), null, man);
-  { const p = P.man.attributes.position, c = new Float32Array(p.count * 3), a = new THREE.Color('#8a5534'), b = new THREE.Color('#140b08'), q = new THREE.Color(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), az = Math.abs(z); q.copy(a); if (x > .085 && y > .645 && y < .668 && az < .034) q.copy(b); if (x > .08 && Math.hypot(y - .722, az - .034) < .0125) q.copy(b); if (x > .075 && Math.abs(y - .745) < .006 && az > .015 && az < .052) q.copy(b); if (x < -.01 && y > .66) q.copy(b); if (y < -.36) q.set('#3a2418'); c.set([q.r, q.g, q.b], i * 3); } P.man.setAttribute('color', new THREE.BufferAttribute(c, 3)); add(P.man, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), null, man); }
+  const driver = buildDriver(P, body);
 
   /* flowers on the tractor */
   const O = '#ff8a00', Y = '#ffb400', W = '#fff3dc', R = '#c1121f';
@@ -95,12 +92,12 @@ export function buildTractor(P) {
   const bl = []; for (const s of [-1, 1]) for (let i = 0; i < 52; i++) bl.push(V(-4.38 + i * .0796, 1.445 + (i % 2) * .012, s * 1.045)); for (let i = 0; i < 24; i++) bl.push(V(-4.44, 1.445, -.98 + i * .085));
   const bulbM = new THREE.MeshBasicMaterial({ color: '#fff' }), bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.0135, 8, 6), bulbM, bl.length), o = new THREE.Object3D(); bl.forEach((p, i) => { o.position.copy(p); o.updateMatrix(); bulbs.setMatrixAt(i, o.matrix); }); bulbs.frustumCulled = false; bed.add(bulbs);
   const pal = ['#ffb44a', '#ff4a3a', '#ffd873', '#46d06a', '#5a8cff', '#ff5ab0'].map((c) => new THREE.Color(c)), bc = new THREE.Color();
-  const lights = (night, t) => { bl.forEach((_, i) => { const on = .55 + .45 * Math.sin(t * 5 + i * 1.05); bulbs.setColorAt(i, bc.copy(pal[i % 6]).multiplyScalar(.35 + night * (1 + 6 * Math.max(0, on)))); }); bulbs.instanceColor.needsUpdate = true; lampOn.emissiveIntensity = night * 9; };
+  const lights = (night, t) => { bl.forEach((_, i) => { const on = .62 + .10 * Math.sin(t * 2.2 + i * 1.05); bulbs.setColorAt(i, bc.copy(pal[i % 6]).multiplyScalar(.35 + night * (1 + 6 * on))); }); bulbs.instanceColor.needsUpdate = true; lampOn.emissiveIntensity = night * 9; };
   /* the festival dress, and small flags that share one waving shape */
   const dt = dressTractor(add, body), db = dressTrolley(add, bed), pg = new THREE.PlaneGeometry(.34, .20, 8, 2), pb = pg.attributes.position.array.slice(); for (let i = 0; i < pb.length; i += 3) pb[i + 1] *= 1 - (pb[i] + .17) / .34 * .92;
   const pennants = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .7 }), db.flags.length); db.flags.forEach(([x, y, z], i) => { o.position.set(x - .175, y, z); o.updateMatrix(); pennants.setMatrixAt(i, o.matrix); pennants.setColorAt(i, bc.set(i % 2 ? '#ffb81f' : '#e0140f')); }); pennants.castShadow = true; bed.add(pennants);
   const waveAll = (t) => { wave(t); const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const u = (pb[i * 3] + .17) / .34; p.setXYZ(i, -pb[i * 3], pb[i * 3 + 1] + Math.sin(u * 6 - t * 10) * .014 * u, Math.sin(u * 7 - t * 12) * .040 * u); } p.needsUpdate = true; pg.computeVertexNormals(); };
-  return { root, body, bed, moving: [flag], trolley: tr, wheels, wave: waveAll, lights: (n, t) => { lights(n, t); dt.update(n, t); db.update(n, t); } };
+  return { root, body, bed, moving: [flag, driver.root, driver.post], trolley: tr, drive: (time, go, gate, dt) => { const a = driver.update(time, go, gate, dt); for (const w of front) w.rotation.y = a * .20; }, wheels, wave: waveAll, lights: (n, t) => { lights(n, t); dt.update(n, t); db.update(n, t); } };
 }
 
 let bl;

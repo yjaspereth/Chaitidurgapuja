@@ -20,7 +20,7 @@ function many(g, m, list, par, colors, shadow = false) {
 /* little lamps that twinkle; returns update(night, time) */
 function bulbs(list, par, r = .0135) {
   const m = many(new THREE.SphereGeometry(r, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff' }), list, par, ['#fff']), c = new THREE.Color(); m.receiveShadow = false;
-  return (night, t) => { for (let i = 0; i < list.length; i++) { const on = .55 + .45 * Math.sin(t * 5 + i * 1.05); m.setColorAt(i, c.copy(pal[i % 6]).multiplyScalar(.35 + night * (1 + 6 * Math.max(0, on)))); } m.instanceColor.needsUpdate = true; };
+  return (night, t) => { for (let i = 0; i < list.length; i++) { const on = .62 + .10 * Math.sin(t * 2.2 + i * 1.05); m.setColorAt(i, c.copy(pal[i % 6]).multiplyScalar(.35 + night * (1 + 6 * on))); } m.instanceColor.needsUpdate = true; };
 }
 /* jhalar: scalloped cloth with gold braid and fringe. Four colours to a tile. */
 const JH = ['#c40f2c', '#f08a12', '#0f7a4c', '#c2186a'];

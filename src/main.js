@@ -85,15 +85,32 @@ function startSong() {
     const beyond = Math.max(0, scrollY - top - span) / innerHeight; // softer again once the page is being read
     return beyond > 0 ? Math.max(0, 1 - beyond * 1.1) : Math.min(1, Math.max(0, (pos ?? 0) / 3));
   };
-  createSong(near, (on) => { songButton.setAttribute('aria-pressed', on); if (on) enter(); }, () => { if (!entered) { root.classList.add('waiting'); welcome.hidden = false; $('main').inert = true; } })
+  createSong(near, (on) => { songButton.setAttribute('aria-pressed', on); if (on) { heard = true; ready(); } })
     .then((s) => { song = s; songButton.hidden = false; if (!songWanted) s.toggle(false); if (import.meta.env.DEV) window.__song = s; })
-    .catch((e) => { console.warn('The bhajan could not be loaded', e); songButton.hidden = true; enter(); });
+    .catch((e) => { console.warn('The bhajan could not be loaded', e); songButton.hidden = true; heard = true; ready(); });
 }
 songButton.onclick = () => song?.toggle();
-/* Shown only where the browser keeps a page silent until it is touched: one tap opens the page and starts the bhajan */
-const welcome = $('#welcome'); let entered = false;
-function enter() { if (entered) return; entered = true; root.classList.remove('waiting'); $('main').inert = false; setTimeout(() => { welcome.hidden = true; }, 900); }
-welcome.onclick = enter;
+/* The curtain. Ringing the bell, or a tap anywhere, opens it, and that same tap lets the bhajan begin; where the browser needs no tap for
+   sound, it opens by itself once the scene behind it is drawn. Until then a picture of the same view stands in for the scene. Then Maiya is seen up close, and the camera draws back to the whole procession. */
+let entered = false, heard = false, drawn = false, darshan = 0; // darshan: seconds since she came into view
+window.pardaReady = true; $('main').inert = true;
+const ready = () => { if (heard && drawn) enter(); };
+function enter() {
+  if (entered) return; entered = true; $('main').inert = false; root.classList.remove('closed');
+  if (!still && place() < 0.2) root.classList.add('darshan');
+}
+/* a small brass bell, made of the few tones such a bell has */
+function ring() {
+  try {
+    const c = new AudioContext(), out = c.createGain(), at = c.currentTime + .02; out.gain.value = .16; out.connect(c.destination);
+    for (const [f, g, long] of [[1046, .5, 2.6], [2093, 1, 2.2], [2510, .55, 1.7], [3150, .4, 1.2], [4300, .3, .7], [5890, .2, .4]]) for (const [wait, k] of [[0, 1], [.42, .55]]) { // struck once, and once more on the way back
+      const o = c.createOscillator(), a = c.createGain(); o.frequency.value = f * (1 + Math.random() * .002); a.gain.setValueAtTime(0, at + wait); a.gain.linearRampToValueAtTime(g * k, at + wait + .004); a.gain.exponentialRampToValueAtTime(.0004, at + wait + long);
+      o.connect(a).connect(out); o.start(at + wait); o.stop(at + wait + long);
+    }
+    setTimeout(() => c.close(), 4000);
+  } catch { /* no sound, the curtain opens all the same */ }
+}
+document.addEventListener('click', () => { if (!entered) { ring(); enter(); } });
 
 /* ---------- the journey: scroll moves the camera and the hour, the tractor keeps rolling ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,9 +130,11 @@ function frame(t) {
   requestAnimationFrame(frame);
   const gap = pacer.due(t, governor?.cap ?? 60); if (!gap) return;
   const real = Math.min(1, Math.max(0, (t - last) / 1000)); last = t;
-  root.classList.toggle('past', scrollY > top + span + 30); // the hanging cloth belongs to the 3D scene; the page below gets the plain bar
+  root.classList.toggle('past', entered && scrollY > top + span + 30); // the hanging cloth belongs to the 3D scene; the page below gets the plain bar
   if (scrollY > top + span + innerHeight) return;
-  const goal = place(); pos = pos === null || still ? goal : pos + (goal - pos) * (1 - Math.exp(-real * 4.5));
+  const goal = place(), first = !still && goal < 0.2 && (!entered || root.classList.contains('darshan'));
+  if (first) { if (entered) darshan = Math.min(darshan + Math.min(real, 0.1), drawn ? 9 : 2.2); pos = 1 - smooth(Math.min(1, Math.max(0, (darshan - 2.6) / 3.6))); if (pos < 0.12) root.classList.remove('darshan'); }
+  else { root.classList.remove('darshan'); pos = pos === null || still ? goal : pos + (goal - pos) * (1 - Math.exp(-real * 4.5)); }
   const k = Math.abs(goal - Math.round(goal)) < 0.3 ? Math.round(goal) : -1;
   if (k !== shown) { shown = k; says.forEach((s, i) => s.classList.toggle('on', i === k)); }
   if (!still && !scene?.fixed) governor?.tick(gap > 250 ? gap : gap * pacer.scale);
@@ -123,5 +142,5 @@ function frame(t) {
 }
 requestAnimationFrame(frame);
 startSong(); // first of all, before the scene is built
-createScene($('#world'), still).then((s) => { scene = s; new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [s.level, governor?.cap, s.device]; root.classList.add('ready'); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)).then(() => { governor = createGovernor(s.level, s.setLevel, s.device.save ? 1 : 4); document.addEventListener('visibilitychange', governor.reset); }), 300); })
-  .catch((e) => console.warn('3D scene unavailable, showing the page without it', e));
+createScene($('#world'), still).then((s) => { scene = s; if (!still && place() < 0.2) s.skip(); new ResizeObserver(() => { measure(); s.resize(); }).observe($('#world')); if (import.meta.env.DEV) window.__s = s, window.__level = () => [s.level, governor?.cap, s.device]; root.classList.add('ready'); setTimeout(() => { drawn = true; ready(); }, 400); setTimeout(() => s.welcome().catch((e) => console.warn('The villagers could not be loaded', e)).then(() => { governor = createGovernor(s.level, s.setLevel, s.device.save ? 1 : 4); document.addEventListener('visibilitychange', governor.reset); }), 300); })
+  .catch((e) => { console.warn('3D scene unavailable, showing the page without it', e); drawn = true; root.classList.remove('darshan'); ready(); });

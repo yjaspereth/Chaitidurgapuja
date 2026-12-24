@@ -19,8 +19,11 @@ Scrolling moves the camera and the time of day: side view, Maiya up close, dusk,
 | रंग और अक्षर | `src/style.css` |
 | कैमरा, धूप, रात | `src/scene.js` |
 | ट्रैक्टर और ट्रॉली | `src/tractor.js` |
+| ट्रैक्टर चालक: चेहरा, कपड़े, चाल | `src/driver.js` |
+| ट्रैक्टर चालक का आकार | `tools/driver.mjs`, फिर `node tools/bake.mjs` |
 | सजावट: छतरी, झालर, फूल, चित्रकारी, बल्ब | `src/decor.js` |
 | आकाश की आतिशबाज़ी | `src/fireworks.js` |
+| आरंभ का पर्दा, घंटी एवं गेंदे की लड़ियाँ | `tools/curtain.html` (चित्र `public/parda/` में) |
 | हर उपकरण की क्षमता के अनुसार गुणवत्ता (स्तर 0 से 4) | `src/device.js`; जाँच के लिए पते में `?level=0` जोड़ें |
 | सड़क, गेहूँ, पेड़, गेट | `src/village.js` |
 | मैया की सजावट, चेहरा, शेर | `src/murti.js` |

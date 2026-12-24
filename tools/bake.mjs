@@ -1,6 +1,7 @@
 /* Sculpts Maiya, the lion and the driver from smooth distance fields and writes public/murti.bin.
    Run: node tools/bake.mjs */
 import { clamp, smin, smax, sph, ell, cap, chain, sculpt } from './sdf.mjs';
+import { driver } from './driver.mjs';
 const { sqrt, min, max, abs, sin, cos, atan2, exp, hypot } = Math;
 /* ================= Maiya, seated. y=0 is the seat ================= */
 // arms: [side, elbow, wrist, kind]
@@ -113,23 +114,6 @@ function mane(x, y, z) {
   return smax(d, -ell(x, y, z, [0, .69, .36], [.145, .155, .16]), .03);
 }
 
-/* ================= driver, facing +x, hips at the origin ================= */
-function kurta(x, y, z) {
-  let d = smin(ell(x, y, z, [-.02, .32, 0], [.115, .2, .175]), ell(x, y, z, [.0, .08, 0], [.15, .13, .185]), .1);
-  for (const s of [-1, 1]) { d = smin(d, chain(x, y, z, [[-.02, .46, s * .17, .06], [.12, .25, s * .25, .052], [.36, .25, s * .155, .04]], .03), .05); d = smin(d, chain(x, y, z, [[.03, .05, s * .10, .095], [.42, .08, s * .15, .075], [.50, -.32, s * .15, .05]], .04), .06); }
-  return d + .005 * sin(y * 46 + x * 22 + z * 9) + .003 * sin(z * 60 - y * 40);
-}
-function man(x, y, z) {
-  let d = smin(ell(x, y, z, [.02, .70, 0], [.095, .118, .078]), ell(x, y, z, [.05, .635, 0], [.066, .055, .058]), .04);
-  d = smin(d, cap(x, y, z, [-.01, .46, 0], [.01, .63, 0], .055), .03); d = smin(d, cap(x, y, z, [.112, .715, 0], [.13, .68, 0], .009, .015), .014);
-  for (const s of [-1, 1]) { d = smin(d, ell(x, y, z, [.0, .69, s * .08], [.018, .03, .01]), .01); d = min(d, smin(cap(x, y, z, [.34, .25, s * .16], [.41, .265, s * .14], .029), ell(x, y, z, [.435, .275, s * .135], [.04, .028, .034]), .02)); d = min(d, chain(x, y, z, [[.5, -.34, s * .15, .036], [.52, -.41, s * .15, .036], [.62, -.43, s * .15, .03]], .02)); }
-  return d;
-}
-function turban(x, y, z) {
-  let d = ell(x, y, z, [-.005, .795, 0], [.122, .068, .108]) + .006 * sin((y * 1.4 + z * .7 + x * .3) * 105);
-  d = min(d, chain(x, y, z, [[.085, .47, -.05, .02], [.02, .53, -.085, .03], [-.075, .54, 0, .032], [.02, .53, .085, .03], [.09, .46, .05, .022], [.115, .27, .06, .026]], .02) + .004 * sin(y * 130 + z * 70)); return d;
-}
-
 const parts = {
   skin: [skin, [-.74, -.42, -.2], [.74, 1.12, .6], .0095],
   head: [head, [-.15, .82, -.16], [.15, 1.22, .19], .0042],
@@ -138,8 +122,6 @@ const parts = {
   pallu: [pallu, [-.27, .03, -.27], [.33, .82, .23], .0075],
   lion: [lion, [-.4, -.02, -1.0], [.56, .94, .66], .0163],
   mane: [mane, [-.38, .14, -.12], [.38, 1.02, .4], .0163],
-  kurta: [kurta, [-.25, -.42, -.36], [.62, .6, .36], .0175],
-  man: [man, [-.12, -.5, -.24], [.7, .86, .24], .0105],
-  turban: [turban, [-.16, .2, -.16], [.18, .9, .16], .0095],
+  ...driver,
 };
 await sculpt(parts, import.meta.url, '../public/murti.bin');
